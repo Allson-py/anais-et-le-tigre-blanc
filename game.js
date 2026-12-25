@@ -126,7 +126,7 @@ const NIVEAUX=[
 const SAUVE_CLE='anais-save-v2';
 let sau={
   debloque:0,scores:[0,0,0,0],etoiles:[0,0,0,0],
-  son:true,secousse:true,pad:-1,facile:false
+  son:true,secousse:true,pad:-1,facile:false,sansPieges:false
 };
 try{ const o=JSON.parse(localStorage.getItem(SAUVE_CLE)||'null'); if(o&&typeof o==='object') sau={...sau,...o}; }catch(e){}
 const enregistrer=()=>{ try{ localStorage.setItem(SAUVE_CLE,JSON.stringify(sau)); }catch(e){} };
@@ -137,7 +137,11 @@ const K={g:false,d:false,s:false,l:false,dash:false};
 let sautNeuf=false,lumNeuf=false,dashNeuf=false,der=0,hudT=0,combo=0,comboT=0;
 
 function charger(i,cpX){
-  niv=i; const d=NIVEAUX[i];
+  niv=i;
+  const niveau=NIVEAUX[i];
+  const d=sau.sansPieges
+    ? {...niveau,pics:[],scies:[],chutes:[],feux:[],dards:[],objets:niveau.objets.filter(o=>o[0]!=='piege')}
+    : niveau;
   L={
     d,
     plats:d.p.map(([x,y,w,g=0])=>({x:x*T,y:y*T,w:w*T,h:14,g,x0:x*T,y0:y*T,t:0,dx:0,dy:0,secoué:0})),
@@ -258,10 +262,12 @@ function maj(dt){
   }
   if(P.atterri>0) P.atterri-=dt;
   if(P.y>440){
-    P.inv=0; blesser(sau.facile?18:25,false);
+    P.inv=0;
+    if(!sau.sansPieges) blesser(sau.facile?18:25,false);
     if(ecran!=='jeu') return;
     P.x=Math.max(gauche,P.sur); P.y=SOL-80; P.vy=0; P.vx=0;
-    dire('Aïe, le vide !'); toast('🕳️ Aïe, le vide !','malus');
+    const message=sau.sansPieges?'Retour au chemin !':'Aïe, le vide !';
+    dire(message); toast(message,sau.sansPieges?'bonus':'malus');
   }
 
   if(P.inv>0) P.inv-=dt;
@@ -836,9 +842,10 @@ function reglages(){
     ['📳 Secousse : '+(sau.secousse?'activée':'coupée'),()=>{ sau.secousse=!sau.secousse; enregistrer(); reglages(); },'s'],
     ['🎮 Pad tactile : '+(sau.pad===1?'toujours':sau.pad===0?'jamais':'auto'),()=>{ sau.pad=sau.pad<0?1:sau.pad===1?0:-1; enregistrer(); reglages(); },'s'],
     ['🛡️ Mode doux : '+(sau.facile?'activé':'normal'),()=>{ sau.facile=!sau.facile; enregistrer(); reglages(); },'s'],
+    ['◇ Sans pièges : '+(sau.sansPieges?'activé':'désactivé'),()=>{ sau.sansPieges=!sau.sansPieges; enregistrer(); reglages(); },'s'],
     ['Retour',titre,'s']
   ];
-  menu('<h2>Réglages</h2><p class="sous">Le mode doux donne plus de vie et ralentit la consommation de la luciole.</p>',bts);
+  menu('<h2>Réglages</h2><p class="sous">Le mode doux donne plus de vie et ralentit la consommation de la luciole. Sans pièges retire les pics, scies, chutes, feux, fléchettes et faux cadeaux, et annule les dégâts des fosses. Les ennemis et les boss restent présents.</p>',bts);
 }
 function choixNiveaux(){
   const c=(sau.scores||[]).reduce((a,b)=>a+b,0);
