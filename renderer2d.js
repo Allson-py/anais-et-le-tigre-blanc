@@ -204,8 +204,8 @@ function drawBug(ctx, x, foot, time, word) {
   ctx.restore();
 }
 
-function drawBoss(ctx, b, time, dir = -1) {
-  const x = b.x + b.w / 2;
+function drawBoss(ctx, b, time, dir = -1, camera = 0) {
+  const x = b.x - camera + b.w / 2;
   const foot = b.y + b.h;
   if (b.k === 'tigre') {
     drawTiger(ctx, x, foot, dir, time, b.etat, 1.45);
@@ -445,7 +445,7 @@ export class Rendu2D {
     ellipse(ctx, P.x - cam + P.w / 2 - P.dir * 18, P.y + 18, 3, 3, '#fff2be', '#d3c9a5', 1);
 
     L.ennemis.forEach(e => { if (!e.mort) drawBug(ctx, e.x - cam + 22, e.y + 22, temps + e.phase, e.mot); });
-    if (L.boss && !L.boss.mort && L.boss.actif && !(L.boss.blesse > 0 && Math.floor(temps * 14) % 2)) drawBoss(ctx, L.boss, temps, P.x < L.boss.x + L.boss.w / 2 ? -1 : 1);
+    if (L.boss && !L.boss.mort && L.boss.actif && !(L.boss.blesse > 0 && Math.floor(temps * 14) % 2)) drawBoss(ctx, L.boss, temps, P.x < L.boss.x + L.boss.w / 2 ? -1 : 1, cam);
     if (!L.boss) {
       const ex = (L.d.long - 2) * 32 - cam;
       trait(ctx, g => { g.moveTo(ex, 320); g.lineTo(ex, 257); g.quadraticCurveTo(ex + 22, 227, ex + 44, 257); g.lineTo(ex + 44, 320); }, '#eee5d5', 3);
