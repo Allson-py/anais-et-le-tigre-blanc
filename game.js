@@ -731,13 +731,13 @@ function journal(){
 }
 
 const INTRO=[
-  {t:'Au Royaume des Lettres, chaque nom brillait fièrement dans la nuit...',f:'calme',d:3.6},
-  {t:'Mais cette nuit-là, le Tigre Blanc vola une grosse craie jaune.',f:'craie',d:3.4},
-  {t:'Sur le mur il écrivit, en minuscule... « anais ». Sans tréma !',f:'ecrit',d:4.2},
-  {t:'« HA HA ! Deux points en moins, deux points volés ! » L’INCONSCIENT !',f:'rire',d:3.5},
-  {t:'Il s’enfuit dans la nuit, les deux points bien au chaud dans sa poche.',f:'fuite',d:3.6},
-  {t:'Anaïs, sa luciole et son papillon se lancent à sa poursuite.',f:'heros',d:3.6},
-  {t:'Elle ne s’arrêtera pas avant qu’il n’ait corrigé son prénom. À l’aventure !',f:'titre',d:4.2}
+  {t:'Au Royaume des Lettres, chaque nom brillait fièrement dans la nuit...',f:'calme',d:3},
+  {t:'Mais cette nuit-là, le Tigre Blanc vola une grosse craie jaune.',f:'craie',d:2.8},
+  {t:'Sur le mur il écrivit, en minuscule... « anais ». Sans tréma !',f:'ecrit',d:3.6},
+  {t:'« HA HA ! Deux points en moins, deux points volés ! » L’INCONSCIENT !',f:'rire',d:3},
+  {t:'Il s’enfuit dans la nuit, les deux points bien au chaud dans sa poche.',f:'fuite',d:3.2},
+  {t:'Anaïs, sa luciole et son papillon se lancent à sa poursuite.',f:'heros',d:3.5},
+  {t:'Elle ne s’arrêtera pas avant qu’il n’ait corrigé son prénom. À l’aventure !',f:'titre',d:3.2}
 ];
 const FIN=[
   {t:'« D’accord, d’accord... j’ai compris ! » soupire le Tigre Blanc.',f:'excuse',d:3.3},
@@ -768,9 +768,9 @@ function murCine(n,haut){
     halo(ix,yy,22,'#fff9b088'); rond(ix-7,yy,5,'#fff'); rond(ix+7,yy,5,'#fff');
   }
 }
-function dessinCine(){
+function dessinCine(dt){
   const s=scenes[sc],x=VW/2;
-  Monde.syncCine(temps,scT,s.f);
+  Monde.syncCine(temps,scT,s.f,dt);
   X.setTransform(1,0,0,1,0,0);
   X.clearRect(0,0,C.width,C.height);
   X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
@@ -827,7 +827,7 @@ function titre(){
   bts.push(['🗺️ Choisir un niveau',choixNiveaux,'s']);
   bts.push(['❓ Comment jouer',aide,'s']);
   bts.push(['⚙️ Réglages',reglages,'s']);
-  menu('<h1>Anaïs<br>et le Tigre<span class="trema">¨</span> Blanc</h1><p>Il a écrit ton prénom en minuscule, sans tréma.<br>Attrape-le, récupère les points et fais-le corriger.</p><p class="credits">Anaïs 3D : Mint (CC0, mint.gg) · animations : Mesh2Motion</p>',bts);
+  menu('<h1>Anaïs<br>et le Tigre<span class="trema">¨</span> Blanc</h1><p>Il a écrit ton prénom en minuscule, sans tréma.<br>Attrape-le, récupère les points et fais-le corriger.</p><p class="credits">Anaïs 3D : Mint (CC0, mint.gg) · animations : Mesh2Motion<br>Tigre blanc : <a href="https://sketchfab.com/3d-models/white-tiger-rigged-animated-9dd099d283e54f99b7cbd40b531b1a29" target="_blank" rel="noopener noreferrer">CGJAY1111 (Sketchfab)</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>',bts);
 }
 function aide(){
   menu('<h2>Comment jouer</h2><div class="basique"><div><b>◀ ▶ / A D</b><br>Courir et se faufiler</div><div><b>⤒ / Espace / W</b><br>Sauter (maintenir = plus haut)</div><div><b>💡 / L / E</b><br>Luciole : 10 s max, puis recharge</div><div><b>⚡ / Maj / K</b><br>Élan rapide pour franchir les pièges</div><div><b>Sauter sur les ennemis</b><br>Écrase les « inconscients » et les boss</div><div><b>🏮 & 🔓</b><br>Allume les lanternes et active les leviers</div></div><p class="sous">Le papillon montre le prochain objectif. Les étoiles secrètes et les missions rapportent des bonus. Clavier : Échap pour la pause.</p>',[['Retour',titre,'s']]);
@@ -994,10 +994,10 @@ function boucle(t){
   secousse=Math.max(0,secousse-dt*1.8);
   secX=secousse?(Math.random()-.5)*12:0;
   secY=secousse?(Math.random()-.5)*9:0;
-  if(ecran==='cine') dessinCine();
+  if(ecran==='cine') dessinCine(dt);
   else if(L&&ecran!=='titre'&&ecran!=='menu'&&ecran!=='fin') dessinJeu(dt);
   else {
-    Monde.syncMenu(temps);
+    Monde.syncMenu(temps,dt);
     X.setTransform(1,0,0,1,0,0);
     X.clearRect(0,0,C.width,C.height);
   }

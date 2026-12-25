@@ -12,7 +12,7 @@ const coul = h => new THREE.Color(h);
 const loader = new GLTFLoader();
 const GLBS = {
   anais: 'assets/models/anais.glb',
-  tigre: 'assets/models/white-tiger.glb',
+  tigre: 'assets/models/tigre-anime.glb',
   papillon: 'assets/models/papillon.glb'
 };
 const modele = {};
@@ -643,8 +643,11 @@ export class Monde3D {
   creerTigre(scale = 1) {
     const g = new THREE.Group();
     const t = modele.tigre.scene.clone(true);
-    t.scale.setScalar(scale);
-    t.position.y = .65;
+    const bornes = new THREE.Box3().setFromObject(t);
+    const dimensions = bornes.getSize(new THREE.Vector3());
+    const echelle = 1.2 * scale / dimensions.y;
+    t.scale.setScalar(echelle);
+    t.position.y = -bornes.min.y * echelle;
     t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
     g.add(t);
     const h = matHalo('#fff3d0', .28, 3.4);
@@ -654,7 +657,23 @@ export class Monde3D {
     lum.position.set(0, 1.3, 1);
     g.add(lum);
     this.monde.add(g);
-    return { g, t, h, lum, tour: 0 };
+    return { g, t, h, lum, tour: 0, echelle, baseY: t.position.y };
+  }
+
+  animerTigre(tigre, temps, etat = 'attente', blesse = false) {
+    const charge = etat === 'charge' || etat === 'saut';
+    const rire = etat === 'rire';
+    const prepare = etat === 'prepare' || etat === 'craie' || etat === 'ecrit';
+    const sonne = etat === 'sonne' || etat === 'excuse' || etat === 'corrige';
+    const phase = temps * (charge ? 15 : rire ? 9 : sonne ? 5 : 2.4);
+    const pulsation = Math.sin(phase);
+    const accroupi = prepare ? .12 : sonne ? .05 : 0;
+    tigre.t.position.y = tigre.baseY + (charge || rire ? Math.abs(pulsation) * .06 : Math.sin(phase) * .012);
+    tigre.t.scale.set(tigre.echelle, tigre.echelle * (1 - accroupi + pulsation * .008), tigre.echelle);
+    tigre.t.rotation.x = prepare ? .08 : charge ? -.06 : sonne ? .04 + pulsation * .05 : rire ? pulsation * .11 : pulsation * .012;
+    tigre.h.material.opacity = prepare ? .48 : sonne ? .8 : charge ? .36 + Math.abs(pulsation) * .28 : .28;
+    tigre.lum.color.set(blesse ? '#ff7968' : prepare ? '#fff3d0' : '#ffe8b0');
+    tigre.lum.intensity = blesse ? 1.6 : prepare ? 1.6 : charge ? .9 + Math.abs(pulsation) * .4 : sonne ? 1.2 : .7;
   }
 
   creerGomme() {
@@ -695,7 +714,7 @@ export class Monde3D {
     const cine = new THREE.Group();
     this.monde.add(cine);
     this.cineGroup = cine;
-    const VW = this.vueW, x = VW / 2, sol = gy(SOL - 40);
+    const x = this.vueW * PX / 2, sol = gy(SOL - 40);
 
     const hero = new Acteur(modele.anais, { hauteur: 1.05 });
     const tig = this.creerTigre(1.05);
@@ -718,18 +737,17 @@ export class Monde3D {
     return this.cineActeurs;
   }
 
-  syncCine(temps, scT, f) {
+  syncCine(temps, scT, f, dt) {
     if (!this.cineActeurs) this.placerActeursCine(temps, scT, f);
     const { hero, tig, pap, luc, lum, mur, x, sol, lucioles, craie } = this.cineActeurs;
     const yH = sol, yT = sol;
-    hero.root.visible = true; tig.g.visible = true; pap.root.visible = true; luc.visible = true;
+    hero.root.visible = true; tig.g.visible = f !== 'calme'; pap.root.visible = true; luc.visible = true;
     hero.jouer('idle-a'); hero.face(1, 1);
     tig.g.position.set(x + 2, yT, .2);
     tig.t.rotation.y = -Math.PI / 2;
-    tig.t.rotation.x = 0;
-    tig.t.position.y = .65 + (f === 'rire' ? Math.abs(Math.sin(temps * 9)) * .18 : 0);
+    this.animerTigre(tig, temps, f === 'fuite' ? 'charge' : f);
     hero.root.position.set(x - 3.4, yH, .2);
-    pap.root.position.set(x + Math.sin(temps) * 2, sol + 1.8 + Math.cos(temps * 1.7) * .5, .7);
+    pap.root.position.set(x + Math.sin(temps) * 1.1, sol + 1.8 + Math.cos(temps * 1.7) * .5, .7);
     luc.position.set(x - 3.7, yH + 2.2 + Math.sin(temps * 3) * .2, .7);
     lum.position.copy(luc.position);
     mur.visible = ['ecrit', 'rire', 'fuite', 'corrige'].includes(f);
@@ -738,16 +756,22 @@ export class Monde3D {
       l.visible = f === 'calme' || f === 'titre' || f === 'victoire';
       l.position.set(x - 4.5 + i * 1.1, yH + .8 + (i * .73) % 2.6 + Math.sin(temps + i) * .25, .8);
     });
-    craie.visible = f === 'craie';
-    if (f === 'craie') craie.position.set(x + .7 + Math.sin(temps * 6) * .2, yT + 1.6, .8);
+    craie.visible = f === 'craie' || f === 'ecrit';
+    if (craie.visible) {
+      const progression = f === 'ecrit' ? Math.min(1, scT / 3) : 0;
+      craie.position.set(x + 1.2 - progression * 2.4 + Math.sin(temps * 6) * .08, yT + 2.9, -1.2);
+    }
+    if (f === 'craie' || f === 'ecrit') {
+      tig.g.position.set(x + 1.8, yT, .2);
+      tig.t.rotation.y = -Math.PI / 2;
+    }
     if (f === 'calme') {
       hero.root.position.set(x, yH, .2);
     } else if (f === 'fuite') {
       tig.t.rotation.y = Math.PI / 2;
-      tig.g.position.set(Math.min(this.vueW * PX, x - 2.5 + scT * 2.9), yT + Math.abs(Math.sin(temps * 10)) * .15, .2);
-      tig.t.position.y = .65 + Math.abs(Math.sin(temps * 10)) * .12;
+      tig.g.position.set(Math.min(this.vueW * PX + 1, x + 2 + scT * 3), yT, .2);
       hero.jouer('jog', .15, 1.2);
-      hero.root.position.set(x - 4, yH, .2);
+      hero.root.position.set(Math.min(x, x - 3.4 + scT * 1.05), yH, .2);
     } else if (f === 'heros') {
       const hx = Math.min(x, -1 + scT * 2.3);
       hero.jouer('jog', .15, 1.1);
@@ -763,18 +787,17 @@ export class Monde3D {
     } else if (f === 'excuse') {
       hero.root.position.set(x - 1.9, yH, .2);
       tig.g.position.set(x + 1.5, yT, .2);
-      tig.t.rotation.x = Math.sin(temps * 8) * .06;
     } else if (f === 'corrige') {
       hero.root.position.set(x - 2.9, yH, .2);
       tig.g.position.set(x + 2.7, yT, .2);
     }
     pap.m.scale.y = .2 * (.6 + .4 * Math.abs(Math.sin(temps * 12)));
-    hero.maj(1 / 60);
+    hero.maj(dt);
     this.cameraSuivre(0);
     this.rendu.render(this.scene, this.camera);
   }
 
-  syncMenu(temps) {
+  syncMenu(temps, dt) {
     if (this.cineActeurs) {
       this.cineGroup?.removeFromParent();
       this.cineActeurs = null;
@@ -801,21 +824,21 @@ export class Monde3D {
       this.menuActeurs = { hero, tig, pap, luc, lum, lucioles };
     }
     const { hero, tig, pap, luc, lum, lucioles } = this.menuActeurs;
-    const x = this.vueW / 2;
+    const x = this.vueW * PX / 2;
     hero.jouer('idle-a');
     hero.face(1, 1);
-    hero.root.position.set(1, 0, .3);
-    tig.g.position.set(x - 1.7, 0, .2);
+    hero.root.position.set(x - 2.4, 0, .3);
+    tig.g.position.set(x + 2, 0, .2);
     tig.t.rotation.y = -Math.PI / 2;
-    tig.t.position.y = .65 + Math.sin(temps * 2) * .03;
-    pap.root.position.set(2.4, 2 + Math.sin(temps * 1.6) * .4, .7);
+    pap.root.position.set(x - .8, 2 + Math.sin(temps * 1.6) * .4, .7);
     pap.m.scale.y = .2 * (.6 + .4 * Math.abs(Math.sin(temps * 12)));
-    luc.position.set(.4, 2.2 + Math.sin(temps * 3) * .2, .7);
+    luc.position.set(x - 2.8, 2.2 + Math.sin(temps * 3) * .2, .7);
     lum.position.copy(luc.position);
     lucioles.forEach((l, i) => {
-      l.position.set((i * 1.7 + temps * .25) % (x - .5) + .5, .8 + (i * .73) % 2.8, .8);
+      l.position.set((i * 1.7 + temps * .25) % 12 + 1, .8 + (i * .73) % 2.8, .8);
     });
-    hero.maj(1 / 60);
+    this.animerTigre(tig, temps);
+    hero.maj(dt);
     this.cameraSuivre(0);
     this.rendu.render(this.scene, this.camera);
   }

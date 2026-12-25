@@ -21,6 +21,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #charge-barre{height:100%;width:0;background:linear-gradient(90deg,var(--j),#fff);box-shadow:0 0 16px var(--j);transition:width .25s}
 @keyframes flotte{from{transform:translateY(0)}to{transform:translateY(-10px)}}
 .credits{font-size:.66rem;color:#9d947d;text-align:center;margin-top:10px;letter-spacing:.02em}
+.credits a{color:var(--j2)}
 [hidden]{display:none!important}
 h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.08;letter-spacing:.01em}
 button{font:800 .95rem system-ui,sans-serif;border:0;cursor:pointer;touch-action:none;color:inherit;transition:transform .14s ease,filter .14s ease,background .14s ease}
