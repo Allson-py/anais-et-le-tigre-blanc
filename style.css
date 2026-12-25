@@ -8,7 +8,19 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;width:100%;overflow:hidden;background:var(--n);color:var(--b);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#monde{z-index:0}
+#jeu{z-index:1;pointer-events:none}
 .couche{position:fixed;inset:0;pointer-events:none;z-index:2}
+
+#chargement{z-index:20;background:radial-gradient(circle at 50% 42%,#1b1709,#070604 70%);display:flex;align-items:center;justify-content:center;pointer-events:auto}
+.charge-carte{text-align:center;padding:28px;max-width:440px}
+.charge-trema{display:block;font-size:3.4rem;color:var(--j);line-height:.7;text-shadow:0 0 28px var(--j);animation:flotte 1.8s ease-in-out infinite alternate}
+.charge-carte h1{font-size:clamp(1.5rem,5vw,2.4rem);color:var(--j2);margin:12px 0 8px}
+.charge-carte p{font-size:.9rem;color:#cfc6a8;margin-bottom:18px}
+.charge-piste{height:7px;border-radius:99px;background:#ffffff1c;overflow:hidden;border:1px solid #ffd21f44}
+#charge-barre{height:100%;width:0;background:linear-gradient(90deg,var(--j),#fff);box-shadow:0 0 16px var(--j);transition:width .25s}
+@keyframes flotte{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+.credits{font-size:.66rem;color:#9d947d;text-align:center;margin-top:10px;letter-spacing:.02em}
 [hidden]{display:none!important}
 h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.08;letter-spacing:.01em}
 button{font:800 .95rem system-ui,sans-serif;border:0;cursor:pointer;touch-action:none;color:inherit;transition:transform .14s ease,filter .14s ease,background .14s ease}

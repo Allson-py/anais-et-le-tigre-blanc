@@ -1,6 +1,9 @@
+import { Monde3D } from './scene3d.js';
+
 (() => {
 'use strict';
 const $=id=>document.getElementById(id);
+const Monde=new Monde3D();
 const C=$('jeu'), X=C.getContext('2d');
 const nuit=document.createElement('canvas'), N=nuit.getContext('2d');
 const T=32, SOL=320, J='#ffd21f', J2='#fff3a8';
@@ -15,6 +18,7 @@ function taille(){
   OY=Math.max(0,(VH-360)*.42);
   C.width=nuit.width=Math.max(1,Math.round(W*dpr));
   C.height=nuit.height=Math.max(1,Math.round(H*dpr));
+  Monde.taille(W,H);
   afficheOrientation();
 }
 function afficheOrientation(){
@@ -166,6 +170,7 @@ function charger(i,cpX){
   if(cpX){ P.x=P.sur=cpX; P.y=SOL-60; cam=Math.max(0,cpX-VW*.4); }
   else { P.sur=40; cam=0; }
   parts=[]; textes=[]; flashes=[]; combo=0; comboT=0;
+  Monde.preparerNiveau(L,P);
   majHud(true);
 }
 
@@ -639,120 +644,13 @@ function luciole(x,y,force){
   rond(x,y,3.5,'#fff8bd'); rond(x-4,y-3,2.5,'#ffffffaa');
 }
 
-function dessinJeu(){
-  const d=L.d,th=THEMES[d.theme];
-  decor(d,cam);
-  X.save(); X.translate(-cam,0);
-  L.sols.forEach(s=>solDessin(s,th));
-  L.plats.forEach(p=>platDessin(p,th));
-  L.portes.forEach(o=>{
-    if(o.actif){ boite(o.x,SOL-o.h,12,o.h,'#79d5ff22'); return; }
-    boite(o.x,SOL-o.h,12,o.h,'#555b66'); boite(o.x+2,SOL-o.h,3,o.h,'#9aa6b8');
-    ecrit('🔒',o.x+6,SOL-o.h/2+5,11,'#ffd21f');
-  });
-  L.leviers.forEach(v=>{
-    boite(v.x-5,v.y-2,10,20,'#4a4a4a');
-    X.save(); X.translate(v.x,v.y); X.rotate(v.actif?-.6:.6);
-    boite(-2,-16,4,18,'#ddd'); rond(0,-16,5,v.actif?'#6ee7a8':'#ff5b3a'); X.restore();
-    halo(v.x,v.y-14,20,v.actif?'#6ee7a855':'#ff5b3a44');
-  });
-  L.lanternes.forEach(a=>{
-    boite(a.x-2,a.y-12,4,12,'#666');
-    boite(a.x-7,a.y-2,14,16,'#333');
-    boite(a.x-5,a.y,10,12,a.allume?J:'#555');
-    if(a.allume) halo(a.x,a.y+6,60,'#ffd21f55');
-    else ecrit('✦',a.x,a.y+10,10,'#888');
-  });
-  d.pics.forEach(([x,w])=>{
-    boite(x*T,SOL-4,w*T,4,'#666');
-    X.fillStyle='#eee';
-    for(let i=0;i<w*3;i++){
-      const px=x*T+i*T/3;
-      X.beginPath(); X.moveTo(px,SOL); X.lineTo(px+T/6,SOL-14); X.lineTo(px+T/3,SOL); X.fill();
-      boite(px+T/6-1,SOL-11,1,6,'#fff');
-    }
-  });
-  d.feux.forEach((x,i)=>{
-    const t=(temps+i*.7)%3;
-    boite(x*T+4,SOL-6,24,6,'#777');
-    if(t>2.4) rond(x*T+16,SOL-10,3+(t-2.4)*8,'#ffb000');
-    if(t<1.2){
-      halo(x*T+16,SOL-30,40,'#ff8a0033');
-      for(let k=0;k<9;k++) rond(x*T+16+Math.sin(temps*20+k)*5,SOL-10-k*8,11-k*.8,k%2?J:'#ff8a00');
-    }
-  });
-  d.scies.forEach(([x,y,a],i)=>{
-    const sx=x*T+Math.sin(temps*(1.6+i*.2))*a,sy=y*T+16;
-    X.save(); X.translate(sx,sy); X.rotate(temps*9);
-    X.fillStyle='#ddd'; X.beginPath();
-    for(let k=0;k<20;k++){ const r=k%2?12:19,an=k*Math.PI/10; X.lineTo(Math.cos(an)*r,Math.sin(an)*r); }
-    X.fill(); rond(0,0,5,'#111'); X.restore();
-  });
-  L.chutes.forEach(c=>{
-    if(c.etat===3) return;
-    if(c.etat===1){ boite(c.x,SOL-3,32,3,'#ffd21f66'); }
-    const s=c.etat===1?Math.sin(temps*60)*3:0;
-    X.fillStyle='#bbb'; X.beginPath();
-    X.moveTo(c.x+4+s,c.y); X.lineTo(c.x+28+s,c.y); X.lineTo(c.x+16+s,c.y+34); X.fill();
-    boite(c.x+8+s,c.y+4,6,14,'#ffffff44');
-  });
-  L.dards.forEach(a=>{
-    boite(a.x-5,a.y-8,10,16,'#555'); boite(a.x-3,a.y-6,6,12,'#222');
-    a.bal.forEach(q=>{ boite(q.x-6,q.y-2,12,4,'#ddd'); boite(q.dir>0?q.x+4:q.x-8,q.y-4,4,8,'#fff'); });
-  });
-  L.drapeaux.forEach(f=>{
-    boite(f.x,SOL-56,4,56,'#fff'); rond(f.x+2,SOL-56,3,J);
-    X.fillStyle=f.pris?J:'#666'; X.beginPath();
-    X.moveTo(f.x+4,SOL-54); X.lineTo(f.x+34+Math.sin(temps*4)*2,SOL-44); X.lineTo(f.x+4,SOL-34); X.fill();
-    if(f.pris) halo(f.x+16,SOL-44,34,'#ffd21f44');
-  });
-  L.objets.forEach(o=>{
-    if(o.pris) return;
-    const y=o.y+Math.sin(temps*3+o.phase)*4;
-    if(o.k==='t'){
-      halo(o.x,y,28,'#ffd21faa');
-      X.strokeStyle='#ffd21f99'; X.lineWidth=1.5;
-      X.beginPath(); X.arc(o.x,y,12,-.4,Math.PI+.4); X.stroke();
-      rond(o.x-7,y,5.5,J); rond(o.x+7,y,5.5,J);
-      rond(o.x-7,y-1.5,1.6,'#fff'); rond(o.x+7,y-1.5,1.6,'#fff');
-    } else if(o.k==='etoile'){
-      halo(o.x,y,36,'#ffffffaa'); ecrit('★',o.x,y+9,26,'#fff8c4');
-    } else {
-      const ic={c:'★',coeur:'❤️',plume:'🪶',bouclier:'🛡️',pollen:'🌼',piege:'🎁',encre:'⚫',inverse:'🌀',vitesse:'⚡',aimant:'🧲'}[o.k];
-      ecrit(ic,o.x,y+7,19,J);
-    }
-  });
-  if(!L.boss){
-    const x=(d.long-2)*T,ok=L.trema>=L.total;
-    halo(x+12,SOL-42,60,ok?'#ffd21fcc':'#ffffff22');
-    boite(x-6,SOL-76,38,76,ok?'#fff':'#444');
-    boite(x-1,SOL-70,26,70,ok?J:'#111');
-    ecrit('¨',x+12,SOL-26,26,ok?'#111':'#666');
-  }
-  L.ennemis.forEach(e=>{
-    if(e.mort) return;
-    const s=Math.sin(temps*12+e.phase)*3;
-    boite(e.x+8,e.y+17,6,5+s,'#999'); boite(e.x+30,e.y+17,6,5-s,'#999');
-    boite(e.x,e.y,44,18,'#fff'); ecrit(e.mot,e.x+22,e.y+13,12,'#fff');
-    rond(e.x+11,e.y-4,4,J); rond(e.x+33,e.y-4,4,J);
-  });
-  const b=L.boss;
-  if(b&&!b.mort&&!(b.blesse>0&&Math.floor(temps*14)%2)){
-    const vers=P.x<b.x+b.w/2?-1:1;
-    if(b.etat==='prepare') halo(b.x+b.w/2,b.y+b.h/2,80,'#ffffff77');
-    if(b.k==='tigre') tigre(b.x+b.w/2,b.y+b.h-32,1.15,b.etat==='charge'?Math.sign(b.vx):vers,b.etat,b.blesse>0);
-    else gomme(b.x,b.y,b.w,b.h,b.etat);
-  }
-  L.proj.forEach(q=>ecrit(q.m,q.x,q.y+5,q.onde?22:15,q.onde?J:'#fff'));
-  P.images.forEach(im=>{ X.globalAlpha=im.v*2; heroine(im.x,im.y,im.dir,0,false,0,false); });
-  X.globalAlpha=1;
-  if(P.bouclier) rond(P.x+9,P.y+19,27,'#ffffff33');
-  if(!(P.inv>0&&Math.floor(temps*16)%2)) heroine(P.x,P.y,P.dir,P.pas,!P.sol,P.vx,P.dash>0);
-  parts.forEach(q=>{ X.globalAlpha=Math.min(1,q.v*2); rond(q.x,q.y,q.r,q.col); });
-  X.globalAlpha=1;
-  X.restore();
+function dessinJeu(dt){
+  Monde.syncJeu(dt,{L,P,cam,temps,secX,secY});
+  X.setTransform(1,0,0,1,0,0);
+  X.clearRect(0,0,C.width,C.height);
+  X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
 
-  if(d.noir){
+  if(L.d.noir){
     N.setTransform(1,0,0,1,0,0);
     N.globalCompositeOperation='source-over';
     N.clearRect(0,0,nuit.width,nuit.height);
@@ -772,19 +670,14 @@ function dessinJeu(){
     if(L.ferme&&L.boss) trou(L.boss.x-cam+L.boss.w/2,L.boss.y+30,130+Math.sin(temps*2)*25);
     X.setTransform(1,0,0,1,0,0);
     X.drawImage(nuit,0,0);
+    X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
   }
-  const lx=P.x-cam+9-P.dir*22,ly=P.y-6+Math.sin(temps*4)*5;
+
   if(P.allume&&Math.random()<.5) parts.push({x:P.x+9-P.dir*22,y:P.y-6,vx:rand(-12,12),vy:rand(-16,-4),v:.45,col:'#ffe966',r:1.5});
-  luciole(lx,ly,P.allume?1:P.lum/20);
-
-  const but=L.objets.find(o=>o.k==='t'&&!o.pris)||L.objets.find(o=>o.k==='etoile'&&!o.pris);
-  const bx=but?but.x:(b?b.x+b.w/2:(d.long-2)*T);
-  const sens=Math.sign(bx-P.x)||1;
-  const px=P.x-cam+9+sens*(48+Math.sin(temps*2)*8),py=P.y-22+Math.sin(temps*5)*7;
-  papillon(px,py,8,cam);
-  ecrit(sens>0?'›':'‹',px+sens*14,py+5,18,J);
-
-  textes.forEach(t=>ecrit(t.t,Math.max(90,Math.min(VW-90,t.x-cam)),Math.max(70,t.y),t.col?14:14,t.col||J));
+  L.proj.forEach(q=>ecrit(q.m,q.x-cam,q.y+5,q.onde?22:15,q.onde?J:'#fff'));
+  parts.forEach(q=>{ X.globalAlpha=Math.min(1,q.v*2); rond(q.x-cam,q.y,q.r,q.col); });
+  X.globalAlpha=1;
+  textes.forEach(t=>ecrit(t.t,Math.max(90,Math.min(VW-90,t.x-cam)),Math.max(70,t.y),14,t.col||J));
   flashes.forEach(f=>{ X.globalAlpha=f.a; boite(0,-OY,VW,VH,f.col); });
   X.globalAlpha=1;
   majHud();
@@ -876,67 +769,30 @@ function murCine(n,haut){
   }
 }
 function dessinCine(){
-  const s=scenes[sc],x=VW/2,fond={ciel:['#1c1802','#000'],noir:false,theme:'jardin'};
-  decor(fond,cam);
-  boite(0,SOL-40,VW,VH,'#1d1a10'); boite(0,SOL-40,VW,4,J);
-  for(let i=0;i<10;i++){
-    const lx=((hasard(i*19)*1000+temps*10)%VW);
-    rond(lx,60+hasard(i*7)*180+Math.sin(temps+i)*10,1.5,'#ffd21f77');
-  }
-  if(s.f==='calme'){
-    for(let i=0;i<10;i++) luciole((i*97+temps*14)%VW,70+(i*61)%160+Math.sin(temps+i)*12,.6);
-    papillon(x+Math.sin(temps)*110,150+Math.cos(temps*1.7)*40,14,cam);
-    heroine(x-9,SOL-78,1,0,false,0,false);
-    ecrit('ANAÏS',x,92,30,'#fff8c4');
-  }
-  if(s.f==='craie'){
-    heroine(x-170,SOL-78,1,0,false,0,false);
-    tigre(x+90,SOL-72,1.3,-1,'attente',false);
-    halo(x+40,SOL-110,40+Math.sin(temps*8)*10,'#ffd21f55');
-    ecrit('✎',x+40+Math.sin(temps*6)*8,SOL-100,28,J);
-  }
-  if(s.f==='ecrit'){ murCine(Math.min(5,Math.floor(Math.max(0,scT-.5)*2.6)),false); tigre(x+120,SOL-72,1.3,-1,'attente',false); }
-  if(s.f==='rire'){
-    murCine(5,false);
-    tigre(x+90,SOL-72+Math.abs(Math.sin(temps*9))*-10,1.3,-1,'attente',false);
-    ecrit('HA HA !',x+80,SOL-150,24,'#fff');
-    rond(x-30,SOL-140,7,J); rond(x-10,SOL-140,7,J);
-  }
-  if(s.f==='fuite'){
-    murCine(5,false);
-    const tx=Math.min(VW+120,x-120+scT*140);
-    tigre(tx,SOL-72,1.3,1,'charge',false);
-    rond(tx-75,SOL-130+Math.sin(temps*10)*6,7,J); rond(tx-57,SOL-130+Math.sin(temps*10+1)*6,7,J);
-    ecrit('anais',tx-95,SOL-150,16,'#fff');
-  }
-  if(s.f==='heros'){
-    const hx=Math.min(x,-30+scT*110);
-    heroine(hx-9,SOL-78,1,scT*12,false,0,false);
-    luciole(hx-34,SOL-90+Math.sin(temps*4)*6,1);
-    papillon(hx+40,SOL-100,12,cam);
-    ecrit('À MOI, TIGRE !',x,110,26,J);
-  }
+  const s=scenes[sc],x=VW/2;
+  Monde.syncCine(temps,scT,s.f);
+  X.setTransform(1,0,0,1,0,0);
+  X.clearRect(0,0,C.width,C.height);
+  X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
+  if(s.f==='calme') ecrit('ANAÏS',x,92,32,'#fff8c4');
+  if(s.f==='craie'){ halo(x+30,SOL-110,40+Math.sin(temps*8)*10,'#ffd21f55'); ecrit('✎',x+30+Math.sin(temps*6)*8,SOL-100,28,J); }
+  if(s.f==='ecrit') murCine(Math.min(5,Math.floor(Math.max(0,scT-.5)*2.6)),false);
+  if(s.f==='rire'){ murCine(5,false); ecrit('HA HA !',x+80,SOL-150,24,'#fff'); rond(x-30,SOL-140,7,J); rond(x-10,SOL-140,7,J); }
+  if(s.f==='fuite') murCine(5,false);
+  if(s.f==='heros') ecrit('À MOI, TIGRE !',x,110,26,J);
   if(s.f==='titre'){
-    for(let i=0;i<50;i++){ const a=i*.63,r=(temps*55+i*23)%170;
-      rond(x+Math.cos(a)*r*1.5,110+Math.sin(a)*r,2.5,i%2?J:'#fff'); }
-    ecrit('ANAÏS',x,120,62,J);
-    ecrit('et le Tigre Blanc',x,158,24,'#fff8c4');
+    for(let i=0;i<50;i++){ const a=i*.63,r=(temps*55+i*23)%170; rond(x+Math.cos(a)*r*1.5,110+Math.sin(a)*r,2.5,i%2?J:'#fff'); }
+    ecrit('ANAÏS',x,120,62,J); ecrit('et le Tigre Blanc',x,158,24,'#fff8c4');
     const k=Math.min(1,Math.max(0,scT-1.2));
     rond(x-38,38+62*k,5,'#fff'); rond(x-24,38+62*k,5,'#fff');
-    heroine(x-130,SOL-78,1,0,false,0,false);
-    tigre(x+110,SOL-72,1,-1,'attente',false);
   }
-  if(s.f==='excuse'){ tigre(x+70,SOL-70,1.4,-1,'sonne',false); heroine(x-90,SOL-78,1,0,false,0,false); ecrit('INCONSCIENT !',x-80,SOL-110,18,J); }
-  if(s.f==='corrige'){ murCine(5,true); tigre(x+130,SOL-72,1.2,-1,'attente',false); heroine(x-140,SOL-78,1,0,false,0,false); }
+  if(s.f==='excuse') ecrit('INCONSCIENT !',x-80,SOL-110,18,J);
+  if(s.f==='corrige') murCine(5,true);
   if(s.f==='victoire'){
-    for(let i=0;i<60;i++){ const a=i*.63,r=(temps*60+i*23)%180;
-      rond(x+Math.cos(a)*r*1.5,120+Math.sin(a)*r,2.5,i%2?J:'#fff'); }
+    for(let i=0;i<60;i++){ const a=i*.63,r=(temps*60+i*23)%180; rond(x+Math.cos(a)*r*1.5,120+Math.sin(a)*r,2.5,i%2?J:'#fff'); }
     ecrit('ANAÏS',x,140,74,J);
-    for(let i=0;i<6;i++) papillon(x+Math.cos(temps+i)*(150-i*9),130+Math.sin(temps*1.4+i*2)*80,11,cam);
-    heroine(x-30,SOL-78,1,0,false,0,false); tigre(x+60,SOL-72,1,-1,'attente',false);
   }
-  const tt=$('texte-cine');
-  tt.textContent=s.t.slice(0,Math.floor(scT*42));
+  $('texte-cine').textContent=s.t.slice(0,Math.floor(scT*42));
   const pts=$('points-cine').children;
   for(let i=0;i<pts.length;i++) pts[i].classList.toggle('actif',i===sc);
 }
@@ -971,7 +827,7 @@ function titre(){
   bts.push(['🗺️ Choisir un niveau',choixNiveaux,'s']);
   bts.push(['❓ Comment jouer',aide,'s']);
   bts.push(['⚙️ Réglages',reglages,'s']);
-  menu('<h1>Anaïs<br>et le Tigre<span class="trema">¨</span> Blanc</h1><p>Il a écrit ton prénom en minuscule, sans tréma.<br>Attrape-le, récupère les points et fais-le corriger.</p>',bts);
+  menu('<h1>Anaïs<br>et le Tigre<span class="trema">¨</span> Blanc</h1><p>Il a écrit ton prénom en minuscule, sans tréma.<br>Attrape-le, récupère les points et fais-le corriger.</p><p class="credits">Anaïs 3D : Mint (CC0, mint.gg) · animations : Mesh2Motion</p>',bts);
 }
 function aide(){
   menu('<h2>Comment jouer</h2><div class="basique"><div><b>◀ ▶ / A D</b><br>Courir et se faufiler</div><div><b>⤒ / Espace / W</b><br>Sauter (maintenir = plus haut)</div><div><b>💡 / L / E</b><br>Luciole : 10 s max, puis recharge</div><div><b>⚡ / Maj / K</b><br>Élan rapide pour franchir les pièges</div><div><b>Sauter sur les ennemis</b><br>Écrase les « inconscients » et les boss</div><div><b>🏮 & 🔓</b><br>Allume les lanternes et active les leviers</div></div><p class="sous">Le papillon montre le prochain objectif. Les étoiles secrètes et les missions rapportent des bonus. Clavier : Échap pour la pause.</p>',[['Retour',titre,'s']]);
@@ -1138,21 +994,26 @@ function boucle(t){
   secousse=Math.max(0,secousse-dt*1.8);
   secX=secousse?(Math.random()-.5)*12:0;
   secY=secousse?(Math.random()-.5)*9:0;
-  X.setTransform(1,0,0,1,0,0);
-  X.fillStyle='#000'; X.fillRect(0,0,C.width,C.height);
-  X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
   if(ecran==='cine') dessinCine();
-  else if(L&&ecran!=='titre'&&ecran!=='menu'&&ecran!=='fin') dessinJeu();
+  else if(L&&ecran!=='titre'&&ecran!=='menu'&&ecran!=='fin') dessinJeu(dt);
   else {
-    decor({ciel:['#2b2606','#000'],noir:false,theme:'jardin'},cam);
-    for(let i=0;i<14;i++) luciole((i*83+temps*18)%VW,40+(i*67)%280+Math.sin(temps+i)*15,.6);
-    tigre(VW-80,SOL-30,1.2,-1,'attente',false);
-    heroine(50,SOL-36,1,0,false,0,false);
-    papillon(120,SOL-90,9,cam);
+    Monde.syncMenu(temps);
+    X.setTransform(1,0,0,1,0,0);
+    X.clearRect(0,0,C.width,C.height);
   }
   requestAnimationFrame(boucle);
 }
+Monde.init($('monde'));
 taille();
-cine(INTRO,titre);
-requestAnimationFrame(boucle);
+Promise.resolve(Monde.precharger(p=>{
+  $('charge-barre').style.width=Math.round(p*100)+'%';
+  $('charge-texte').textContent='Chargement du monde 3D… '+Math.round(p*100)+' %';
+})).then(()=>{
+  $('chargement').hidden=true;
+  cine(INTRO,titre);
+  requestAnimationFrame(boucle);
+}).catch(err=>{
+  $('charge-texte').textContent='Impossible de charger les modèles 3D : '+err.message;
+  console.error(err);
+});
 })();

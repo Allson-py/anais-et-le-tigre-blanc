@@ -10,7 +10,17 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<canvas id="monde" aria-label="Monde 3D"></canvas>
 <canvas id="jeu" aria-label="Zone de jeu"></canvas>
+
+<div id="chargement" class="couche">
+  <div class="charge-carte">
+    <span class="charge-trema">¨</span>
+    <h1>Anaïs et le Tigre Blanc</h1>
+    <p id="charge-texte">Chargement du monde 3D…</p>
+    <div class="charge-piste"><div id="charge-barre"></div></div>
+  </div>
+</div>
 
 <div id="cadre" aria-hidden="true"></div>
 
@@ -89,6 +99,9 @@
   <button id="b-fermer-orientation" class="bouton s" type="button">Continuer quand même</button>
 </div>
 
-<script src="game.js"></script>
+<script type="importmap">
+{ "imports": { "three": "./assets/vendor/three.module.min.js" } }
+</script>
+<script type="module" src="game.js"></script>
 </body>
 </html>
