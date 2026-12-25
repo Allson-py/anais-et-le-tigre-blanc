@@ -483,7 +483,7 @@ export class Rendu2D {
       drawGirl(ctx, x - 4, floor, 1, temps, 'idle', 1.18);
     } else if (intro) {
       const heroineX = x - offset;
-      let tigerX = x + Math.min(1.55 * 48, offset * .55 * 48);
+      let tigerX = x + Math.min(1.55 * 48, offset * .55 * 48) - Math.max(0, (260 - largeur) * .22);
       if (stage === 'fuite') tigerX += scT * 120;
       drawGirl(ctx, stage === 'heros' ? Math.min(x - 18, heroineX + scT * 50) : heroineX, floor, 1, temps, stage === 'heros' ? 'run' : 'idle', 1.18);
       if (stage !== 'calme' && stage !== 'heros') drawTiger(ctx, tigerX, floor, stage === 'fuite' ? 1 : -1, temps, stage === 'fuite' ? 'charge' : stage, 1.3);

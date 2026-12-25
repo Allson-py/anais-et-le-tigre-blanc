@@ -775,20 +775,20 @@ function dessinCine(){
   if(s.f==='calme') ecrit('ANAÏS',x,92,32,'#e8e4dc');
   if(s.f==='craie'){ halo(x+30,SOL-110,40+Math.sin(temps*8)*10,'#a6ddec55'); ecrit('✎',x+30+Math.sin(temps*6)*8,SOL-100,28,'#e8e4dc'); }
   if(s.f==='ecrit') murCine(Math.min(5,Math.floor(Math.max(0,scT-.5)*2.6)),false);
-  if(s.f==='rire'){ murCine(5,false); ecrit('HA HA !',x+80,SOL-150,24,'#fff'); rond(x-30,SOL-140,7,J); rond(x-10,SOL-140,7,J); }
+  if(s.f==='rire'){ murCine(5,false); ecrit('HA HA !',x+Math.min(80,VW*.15),SOL-150,Math.min(24,VW*.09),'#fff'); rond(x-30,SOL-140,7,J); rond(x-10,SOL-140,7,J); }
   if(s.f==='fuite') murCine(5,false);
-  if(s.f==='heros') ecrit('À MOI, TIGRE !',x,110,26,'#e8e4dc');
+  if(s.f==='heros') ecrit('À MOI, TIGRE !',x,110,Math.min(26,VW*.095),'#e8e4dc');
   if(s.f==='titre'){
     for(let i=0;i<50;i++){ const a=i*.63,r=(temps*55+i*23)%170; rond(x+Math.cos(a)*r*1.5,110+Math.sin(a)*r,2.5,i%2?J:'#fff'); }
-    ecrit('ANAÏS',x,120,62,'#e8e4dc'); ecrit('et le Tigre Blanc',x,158,24,'#c8e2e4');
+    ecrit('ANAÏS',x,120,Math.min(62,VW*.26),'#e8e4dc'); ecrit('et le Tigre Blanc',x,158,Math.min(24,VW*.12),'#c8e2e4');
     const k=Math.min(1,Math.max(0,scT-1.2));
     rond(x-38,38+62*k,5,'#fff'); rond(x-24,38+62*k,5,'#fff');
   }
-  if(s.f==='excuse') ecrit('INCONSCIENT !',x-80,SOL-110,18,J);
+  if(s.f==='excuse') ecrit('INCONSCIENT !',x,SOL-110,Math.min(18,VW*.08),J);
   if(s.f==='corrige') murCine(5,true);
   if(s.f==='victoire'){
     for(let i=0;i<60;i++){ const a=i*.63,r=(temps*60+i*23)%180; rond(x+Math.cos(a)*r*1.5,120+Math.sin(a)*r,2.5,i%2?J:'#fff'); }
-    ecrit('ANAÏS',x,140,74,'#e8e4dc');
+    ecrit('ANAÏS',x,140,Math.min(74,VW*.32),'#e8e4dc');
   }
   $('texte-cine').textContent=s.t.slice(0,Math.floor(scT*42));
   const pts=$('points-cine').children;
