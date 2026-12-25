@@ -508,4 +508,10 @@ export class Rendu2D {
     drawButterfly(ctx, x - 60, 228 + Math.sin(temps * 2) * 10, temps, 1);
     glow(ctx, x + 85, 266, 52, '#a5e8ff');
   }
+
+  dessinerTigreFinal(ctx, { largeur, hauteur, temps }) {
+    ctx.clearRect(0, 0, largeur, hauteur);
+    const scale = Math.min(1.25, largeur / 110, hauteur / 78);
+    drawTiger(ctx, largeur / 2, hauteur - 3, -1, temps, 'idle', scale);
+  }
 }

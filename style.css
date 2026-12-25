@@ -101,6 +101,7 @@ button:active{transform:scale(.95)}
 #menu{z-index:10;pointer-events:auto;display:flex;align-items:center;justify-content:center;padding:calc(var(--safe-t) + 12px) 14px calc(var(--safe-b) + 12px);background:radial-gradient(circle at 50% 30%,#ffd21f1c,#000a 65%);overflow:auto;backdrop-filter:blur(4px)}
 #carte{position:relative;margin:auto;width:min(460px,100%);border:2px solid var(--bord);border-radius:22px;background:linear-gradient(165deg,#1b180f,#0c0b08);padding:clamp(20px,4vw,30px);display:flex;flex-direction:column;gap:12px;box-shadow:0 0 80px #ffd21f28,0 24px 70px #000c;text-align:center;animation:carte-in .45s cubic-bezier(.2,.8,.2,1)}
 #carte .ornement{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-family:Georgia,serif;font-size:2rem;font-weight:900;color:var(--j);text-shadow:0 0 22px var(--j);letter-spacing:2px;animation:flotter 2.5s ease-in-out infinite}
+#carte canvas.illustration-tigre-fin{position:relative;inset:auto;display:block;width:min(170px,60vw);height:104px;margin:0 auto;pointer-events:none}
 #carte h1{color:var(--j);font-size:clamp(1.7rem,6vw,2.35rem);text-shadow:0 0 28px #ffd21f44;margin:12px 0 4px}
 #carte h1 .trema{color:#fff;text-shadow:0 0 16px var(--j)}
 #carte h2{color:var(--j2);font-size:clamp(1.2rem,4vw,1.6rem);margin:8px 0 2px}

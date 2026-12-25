@@ -132,7 +132,7 @@ try{ const o=JSON.parse(localStorage.getItem(SAUVE_CLE)||'null'); if(o&&typeof o
 const enregistrer=()=>{ try{ localStorage.setItem(SAUVE_CLE,JSON.stringify(sau)); }catch(e){} };
 muet=!sau.son;
 
-let ecran='intro',niv=0,L=null,P=null,cam=0,temps=0,score=0,parts=[],textes=[],flashes=[],secousse=0,gel=0;
+let ecran='intro',niv=0,L=null,P=null,cam=0,temps=0,score=0,parts=[],textes=[],flashes=[],secousse=0,gel=0,menuFinale=false;
 const K={g:false,d:false,s:false,l:false,dash:false};
 let sautNeuf=false,lumNeuf=false,dashNeuf=false,der=0,hudT=0,combo=0,comboT=0;
 
@@ -807,7 +807,20 @@ function bouton(txt,fn,cls='',extra=''){
   b.onclick=()=>{ audioPrendre(); bip(520,.08,'triangle',.04); fn(); };
   return b;
 }
-function menu(contenu,boutons){
+function dessinerTigreFinal(){
+  const canvas=$('illustration-tigre-fin');
+  if(!canvas) return;
+  const rect=canvas.getBoundingClientRect();
+  if(!rect.width||!rect.height) return;
+  const ratio=dpr;
+  const width=Math.round(rect.width*ratio),height=Math.round(rect.height*ratio);
+  if(canvas.width!==width||canvas.height!==height){ canvas.width=width; canvas.height=height; }
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  Rendu.dessinerTigreFinal(ctx,{largeur:rect.width,hauteur:rect.height,temps});
+}
+function menu(contenu,boutons,finale=false){
+  menuFinale=finale;
   const c=$('contenu-menu');
   c.innerHTML=contenu;
   const g=document.createElement('div'); g.className='boutons';
@@ -878,11 +891,34 @@ function pause(){
   toucheClavierReset();
   menu('<h2>Pause</h2><p class="sous">'+NIVEAUX[niv].nom+'</p>',[
     ['Reprendre',interfaceJeu],
+    ['🐯 Cheat : aller au boss Tigre Blanc (niveau 4)',cheatBossTigre,'s'],
     ['📜 Journal des quêtes',()=>{ journal(); $('journal').hidden=false; $('menu').hidden=true; ecran='journal'; },'s'],
     ['Recommencer le niveau',()=>presenter(niv),'s'],
     ['Choisir un niveau',choixNiveaux,'s'],
     ['Menu principal',titre,'s']
   ]);
+}
+function cheatBossTigre(){
+  const niveau=NIVEAUX.findIndex(d=>d.boss==='tigre');
+  if(niveau<0) throw new Error('Le niveau du Tigre Blanc est introuvable.');
+  charger(niveau);
+  const b=L.boss,porte=(L.d.long-15)*T;
+  L.trema=L.total;
+  L.ferme=true;
+  b.actif=true;
+  b.t=1.5;
+  P.x=P.sur=porte+130;
+  P.y=SOL-P.h;
+  P.vx=P.vy=0;
+  P.sol=true;
+  P.dir=1;
+  P.pv=P.pvmax;
+  P.inv=1.5;
+  P.lum=10;
+  P.allume=true;
+  cam=porte;
+  majHud(true);
+  interfaceJeu();
 }
 function perdu(){
   ecran='perdu'; P.pv=0; bip(300,.8,'sawtooth',.1,50); secouer(.4);
@@ -919,7 +955,7 @@ function gagne(){
       [['▶ Niveau suivant',()=>presenter(niv+1)],['Rejouer',()=>presenter(niv),'s'],['Menu principal',titre,'s']]);
   } else {
     enregistrer();
-    cine(FIN,()=>menu('<h1>ANAÏS</h1><h2>Aventure terminée 👑</h2><h2>Joyeux Noël ANAÏS</h2><p>Le Tigre Blanc a enfin corrigé sa faute.<br>Score final : ★ '+score+'</p><p class="sous">Signé : quelqu’un qui n’oublie plus tes deux points. 💛</p>',[['Rejouer',titre]]));
+    cine(FIN,()=>menu('<h1>ANAÏS</h1><h2>Aventure terminée 👑</h2><canvas id="illustration-tigre-fin" class="illustration-tigre-fin" role="img" aria-label="Le Tigre Blanc"></canvas><h2>Joyeux Noël ANAÏS</h2><p>Le Tigre Blanc a enfin corrigé sa faute.<br>Score final : ★ '+score+'</p><p class="sous">Signé : quelqu’un qui n’oublie plus tes deux points. 💛</p>',[['Rejouer',titre]],true));
   }
 }
 
@@ -1005,6 +1041,7 @@ function boucle(t){
     X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
     Rendu.dessinerMenu(X,{largeur:VW,hauteur:VH,oy:OY,temps});
   }
+  if(ecran==='menu'&&menuFinale) dessinerTigreFinal();
   requestAnimationFrame(boucle);
 }
 taille();
