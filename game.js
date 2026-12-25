@@ -1,9 +1,9 @@
-import { Monde3D } from './scene3d.js';
+import { Rendu2D, calculerVue } from './renderer2d.js';
 
 (() => {
 'use strict';
 const $=id=>document.getElementById(id);
-const Monde=new Monde3D();
+const Rendu=new Rendu2D();
 const C=$('jeu'), X=C.getContext('2d');
 const nuit=document.createElement('canvas'), N=nuit.getContext('2d');
 const T=32, SOL=320, J='#ffd21f', J2='#fff3a8';
@@ -13,18 +13,10 @@ let tactile=false;
 function taille(){
   dpr=Math.min(2,window.devicePixelRatio||1);
   W=window.innerWidth; H=window.innerHeight;
-  S=Math.min(H/360,W/420);
-  VW=W/S; VH=H/S;
-  OY=Math.max(0,(VH-360)*.42);
+  const vue=calculerVue(W,H);
+  S=vue.echelle; VW=vue.largeur; VH=vue.hauteur; OY=vue.oy;
   C.width=nuit.width=Math.max(1,Math.round(W*dpr));
   C.height=nuit.height=Math.max(1,Math.round(H*dpr));
-  Monde.taille(W,H);
-  afficheOrientation();
-}
-function afficheOrientation(){
-  const o=$('orientation');
-  if(!tactile||H<W||o.dataset.ferme==='1'){ o.hidden=true; return; }
-  o.hidden=false;
 }
 window.addEventListener('resize',taille);
 window.addEventListener('orientationchange',()=>setTimeout(taille,120));
@@ -170,7 +162,6 @@ function charger(i,cpX){
   if(cpX){ P.x=P.sur=cpX; P.y=SOL-60; cam=Math.max(0,cpX-VW*.4); }
   else { P.sur=40; cam=0; }
   parts=[]; textes=[]; flashes=[]; combo=0; comboT=0;
-  Monde.preparerNiveau(L,P);
   majHud(true);
 }
 
@@ -644,11 +635,11 @@ function luciole(x,y,force){
   rond(x,y,3.5,'#fff8bd'); rond(x-4,y-3,2.5,'#ffffffaa');
 }
 
-function dessinJeu(dt){
-  Monde.syncJeu(dt,{L,P,cam,temps,secX,secY});
+function dessinJeu(){
   X.setTransform(1,0,0,1,0,0);
   X.clearRect(0,0,C.width,C.height);
   X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
+  Rendu.dessinerJeu(X,{L,P,cam,temps,largeur:VW,hauteur:VH,oy:OY});
 
   if(L.d.noir){
     N.setTransform(1,0,0,1,0,0);
@@ -691,7 +682,7 @@ function majHud(force){
   $('txt-vie').textContent=Math.max(0,Math.ceil(P.pv));
   $('barre-lum').style.width=P.lum*10+'%';
   $('txt-lum').textContent=(P.allume?'✦ ':'')+P.lum.toFixed(1)+'s';
-  $('score-val').textContent='★ '+score;
+  $('score-val').textContent=String(score);
   $('dash-pip').classList.toggle('pret',P.dashCD<=0);
   const pips=$('trema-pips');
   if(pips.childElementCount!==L.total) pips.innerHTML='<i></i>'.repeat(L.total);
@@ -710,7 +701,7 @@ function majHud(force){
   const bb=$('barre-boss');
   if(L.boss&&L.boss.actif&&!L.boss.mort){
     bb.hidden=false;
-    $('boss-nom').textContent=L.boss.k==='tigre'?'🐯 TIGRE BLANC':'🧽 LA GOMME';
+    $('boss-nom').textContent=L.boss.k==='tigre'?'TIGRE BLANC':'LA GOMME';
     $('boss-remplissage').style.width=(L.boss.pv/L.boss.max*100)+'%';
   } else bb.hidden=true;
 }
@@ -757,32 +748,39 @@ function finCine(){ if(!apres) return; const f=apres; apres=null; $('cine').hidd
 function avancerCine(){ if(scT<1) return; if(++sc>=scenes.length) finCine(); else { scT=0; bip(440,.09,'triangle',.04); } }
 function murCine(n,haut){
   const x=VW/2;
-  boite(x-165,58,330,124,'#2a2a2a'); boite(x-158,65,316,110,'#151515');
-  boite(x-165,58,330,3,'#ffd21f66');
+  const echelle=Math.min(1,(VW-32)/330),w=330*echelle,h=124*echelle;
+  boite(x-w/2,58*echelle,w,h,'#151923'); boite(x-w/2+7*echelle,65*echelle,w-14*echelle,h-14*echelle,'#0b0d13');
+  X.strokeStyle='#c8c7c0'; X.lineWidth=1.5*echelle; X.strokeRect(x-w/2+3*echelle,61*echelle,w-6*echelle,h-6*echelle);
+  X.strokeStyle='#7f919d'; X.lineWidth=1*echelle;
+  for(const side of [-1,1]){
+    const cx=x+side*(w/2-13*echelle), cy=70*echelle;
+    X.beginPath(); X.moveTo(cx,cy+12*echelle); X.lineTo(cx,cy); X.lineTo(cx-side*10*echelle,cy); X.stroke();
+    X.beginPath(); X.moveTo(cx,177*echelle); X.lineTo(cx,187*echelle); X.lineTo(cx-side*10*echelle,187*echelle); X.stroke();
+  }
   const mot=haut?'ANAIS':'anais';
-  ecrit(mot.slice(0,n),x,142,58,J);
+  ecrit(mot.slice(0,n),x,142*echelle,58*echelle,'#e8e4dc');
   if(haut){
     const l=X.measureText(mot).width;
     const ix=x-l/2+X.measureText('ANA').width+X.measureText('I').width/2;
-    const k=Math.min(1,Math.max(0,scT-1)),yy=10+92*k;
-    halo(ix,yy,22,'#fff9b088'); rond(ix-7,yy,5,'#fff'); rond(ix+7,yy,5,'#fff');
+    const k=Math.min(1,Math.max(0,scT-1)),yy=(10+92*k)*echelle;
+    halo(ix,yy,22*echelle,'#a6ddec88'); rond(ix-7*echelle,yy,5*echelle,'#eaf7f5'); rond(ix+7*echelle,yy,5*echelle,'#eaf7f5');
   }
 }
-function dessinCine(dt){
+function dessinCine(){
   const s=scenes[sc],x=VW/2;
-  Monde.syncCine(temps,scT,s.f,dt);
   X.setTransform(1,0,0,1,0,0);
   X.clearRect(0,0,C.width,C.height);
   X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
-  if(s.f==='calme') ecrit('ANAÏS',x,92,32,'#fff8c4');
-  if(s.f==='craie'){ halo(x+30,SOL-110,40+Math.sin(temps*8)*10,'#ffd21f55'); ecrit('✎',x+30+Math.sin(temps*6)*8,SOL-100,28,J); }
+  Rendu.dessinerCine(X,{stage:s.f,scT,temps,largeur:VW,hauteur:VH,oy:OY});
+  if(s.f==='calme') ecrit('ANAÏS',x,92,32,'#e8e4dc');
+  if(s.f==='craie'){ halo(x+30,SOL-110,40+Math.sin(temps*8)*10,'#a6ddec55'); ecrit('✎',x+30+Math.sin(temps*6)*8,SOL-100,28,'#e8e4dc'); }
   if(s.f==='ecrit') murCine(Math.min(5,Math.floor(Math.max(0,scT-.5)*2.6)),false);
   if(s.f==='rire'){ murCine(5,false); ecrit('HA HA !',x+80,SOL-150,24,'#fff'); rond(x-30,SOL-140,7,J); rond(x-10,SOL-140,7,J); }
   if(s.f==='fuite') murCine(5,false);
-  if(s.f==='heros') ecrit('À MOI, TIGRE !',x,110,26,J);
+  if(s.f==='heros') ecrit('À MOI, TIGRE !',x,110,26,'#e8e4dc');
   if(s.f==='titre'){
     for(let i=0;i<50;i++){ const a=i*.63,r=(temps*55+i*23)%170; rond(x+Math.cos(a)*r*1.5,110+Math.sin(a)*r,2.5,i%2?J:'#fff'); }
-    ecrit('ANAÏS',x,120,62,J); ecrit('et le Tigre Blanc',x,158,24,'#fff8c4');
+    ecrit('ANAÏS',x,120,62,'#e8e4dc'); ecrit('et le Tigre Blanc',x,158,24,'#c8e2e4');
     const k=Math.min(1,Math.max(0,scT-1.2));
     rond(x-38,38+62*k,5,'#fff'); rond(x-24,38+62*k,5,'#fff');
   }
@@ -790,7 +788,7 @@ function dessinCine(dt){
   if(s.f==='corrige') murCine(5,true);
   if(s.f==='victoire'){
     for(let i=0;i<60;i++){ const a=i*.63,r=(temps*60+i*23)%180; rond(x+Math.cos(a)*r*1.5,120+Math.sin(a)*r,2.5,i%2?J:'#fff'); }
-    ecrit('ANAÏS',x,140,74,J);
+    ecrit('ANAÏS',x,140,74,'#e8e4dc');
   }
   $('texte-cine').textContent=s.t.slice(0,Math.floor(scT*42));
   const pts=$('points-cine').children;
@@ -823,11 +821,11 @@ function titre(){
   $('cadre').hidden=false;
   const bts=[['▶ Nouvelle aventure',()=>{ score=0; cine(INTRO,()=>presenter(0)); }]];
   if(sau.debloque>0) bts.push(['Continuer · Niveau '+(sau.debloque+1),()=>presenter(sau.debloque),'s']);
-  bts.push(['🎬 Revoir l’intro',()=>cine(INTRO,titre),'s']);
-  bts.push(['🗺️ Choisir un niveau',choixNiveaux,'s']);
-  bts.push(['❓ Comment jouer',aide,'s']);
-  bts.push(['⚙️ Réglages',reglages,'s']);
-  menu('<h1>Anaïs<br>et le Tigre<span class="trema">¨</span> Blanc</h1><p>Il a écrit ton prénom en minuscule, sans tréma.<br>Attrape-le, récupère les points et fais-le corriger.</p><p class="credits">Anaïs 3D : Mint (CC0, mint.gg) · animations : Mesh2Motion<br>Tigre blanc : <a href="https://sketchfab.com/3d-models/white-tiger-rigged-animated-9dd099d283e54f99b7cbd40b531b1a29" target="_blank" rel="noopener noreferrer">CGJAY1111 (Sketchfab)</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>',bts);
+  bts.push(['◌ Revoir l’intro',()=>cine(INTRO,titre),'s']);
+  bts.push(['⌖ Choisir un niveau',choixNiveaux,'s']);
+  bts.push(['? Comment jouer',aide,'s']);
+  bts.push(['⚙ Réglages',reglages,'s']);
+  menu('<h1>Anaïs<br>et le Tigre Blanc</h1><p>Il a écrit ton prénom en minuscule, sans tréma.<br>Attrape-le, récupère les éclats et fais-le corriger.</p><p class="credits">Illustrations 2D originales · aventure pensée pour le mobile</p>',bts);
 }
 function aide(){
   menu('<h2>Comment jouer</h2><div class="basique"><div><b>◀ ▶ / A D</b><br>Courir et se faufiler</div><div><b>⤒ / Espace / W</b><br>Sauter (maintenir = plus haut)</div><div><b>💡 / L / E</b><br>Luciole : 10 s max, puis recharge</div><div><b>⚡ / Maj / K</b><br>Élan rapide pour franchir les pièges</div><div><b>Sauter sur les ennemis</b><br>Écrase les « inconscients » et les boss</div><div><b>🏮 & 🔓</b><br>Allume les lanternes et active les leviers</div></div><p class="sous">Le papillon montre le prochain objectif. Les étoiles secrètes et les missions rapportent des bonus. Clavier : Échap pour la pause.</p>',[['Retour',titre,'s']]);
@@ -951,17 +949,15 @@ window.addEventListener('keyup',e=>{ if(TOUCHES[e.code]) presse(TOUCHES[e.code],
 C.addEventListener('pointerdown',()=>{ audioPrendre(); if(ecran==='cine') finCine(); });
 $('passer').onclick=()=>{ audioPrendre(); finCine(); };
 $('b-pause').onclick=pause;
-$('b-son').onclick=()=>{ sau.son=!sau.son; muet=!sau.son; enregistrer(); $('b-son').textContent=muet?'🔇':'🔊'; $('b-son').classList.toggle('éteint',muet); if(!muet){ audioPrendre(); bip(660,.15,'sine',.05); } };
+$('b-son').onclick=()=>{ sau.son=!sau.son; muet=!sau.son; enregistrer(); $('b-son').textContent=muet?'∅':'♫'; $('b-son').classList.toggle('éteint',muet); if(!muet){ audioPrendre(); bip(660,.15,'sine',.05); } };
 $('b-secousse').onclick=()=>{ sau.secousse=!sau.secousse; enregistrer(); $('b-secousse').classList.toggle('éteint',!sau.secousse); };
 $('b-quetes').onclick=()=>{ if(ecran!=='jeu') return; journal(); $('journal').hidden=false; $('menu').hidden=true; ecran='journal'; };
 $('b-fermer-journal').onclick=()=>{ $('journal').hidden=true; if(L) interfaceJeu(); else titre(); };
-$('b-fermer-orientation').onclick=()=>{ $('orientation').dataset.ferme='1'; afficheOrientation(); };
-$('b-son').textContent=muet?'🔇':'🔊';
+$('b-son').textContent=muet?'∅':'♫';
 $('b-son').classList.toggle('éteint',muet);
 $('b-secousse').classList.toggle('éteint',!sau.secousse);
 
 tactile=('ontouchstart' in window)||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
-afficheOrientation();
 window.addEventListener('pointerdown',()=>{ audioPrendre(); },{once:true});
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&ecran==='jeu') pause(); });
 
@@ -994,26 +990,20 @@ function boucle(t){
   secousse=Math.max(0,secousse-dt*1.8);
   secX=secousse?(Math.random()-.5)*12:0;
   secY=secousse?(Math.random()-.5)*9:0;
-  if(ecran==='cine') dessinCine(dt);
-  else if(L&&ecran!=='titre'&&ecran!=='menu'&&ecran!=='fin') dessinJeu(dt);
+  if(ecran==='cine') dessinCine();
+  else if(L&&ecran!=='titre'&&ecran!=='menu'&&ecran!=='fin') dessinJeu();
   else {
-    Monde.syncMenu(temps,dt);
     X.setTransform(1,0,0,1,0,0);
     X.clearRect(0,0,C.width,C.height);
+    X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
+    Rendu.dessinerMenu(X,{largeur:VW,hauteur:VH,oy:OY,temps});
   }
   requestAnimationFrame(boucle);
 }
-Monde.init($('monde'));
 taille();
-Promise.resolve(Monde.precharger(p=>{
-  $('charge-barre').style.width=Math.round(p*100)+'%';
-  $('charge-texte').textContent='Chargement du monde 3D… '+Math.round(p*100)+' %';
-})).then(()=>{
-  $('chargement').hidden=true;
-  cine(INTRO,titre);
-  requestAnimationFrame(boucle);
-}).catch(err=>{
-  $('charge-texte').textContent='Impossible de charger les modèles 3D : '+err.message;
-  console.error(err);
-});
+$('charge-barre').style.width='100%';
+$('charge-texte').textContent='Les illustrations prennent vie…';
+$('chargement').hidden=true;
+cine(INTRO,titre);
+requestAnimationFrame(boucle);
 })();

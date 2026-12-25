@@ -3,21 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0b0b">
-<meta name="description" content="Anaïs et le Tigre Blanc — jeu de plateforme d'aventure en français. Retrouve les trémas volés et corrige le nom d'Anaïs.">
-<meta name="claude:search" content="Jeu de plateforme d'aventure en français : Anaïs poursuit un tigre blanc qui a mal écrit son prénom, avec une luciole pour éclairer et un papillon pour guider. Cinématiques, pièges, salles sombres, quêtes, bonus, malus et boss.">
+<meta name="theme-color" content="#10131b">
+<meta name="description" content="Anaïs et le Tigre Blanc — aventure de plateforme 2D en français, illustrée à l'encre. Retrouve les trémas volés et corrige le nom d'Anaïs.">
+<meta name="claude:search" content="Aventure de plateforme 2D en français : Anaïs poursuit un tigre blanc qui a mal écrit son prénom, avec une luciole pour éclairer et un papillon pour guider. Illustrations sombres dessinées, pièges, quêtes et boss.">
 <title>Anaïs et le Tigre Blanc</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="monde" aria-label="Monde 3D"></canvas>
-<canvas id="jeu" aria-label="Zone de jeu"></canvas>
+<canvas id="jeu" aria-label="Scène de jeu en 2D"></canvas>
 
 <div id="chargement" class="couche">
   <div class="charge-carte">
     <span class="charge-trema">¨</span>
     <h1>Anaïs et le Tigre Blanc</h1>
-    <p id="charge-texte">Chargement du monde 3D…</p>
+    <p id="charge-texte">Préparation des illustrations…</p>
     <div class="charge-piste"><div id="charge-barre"></div></div>
   </div>
 </div>
@@ -34,23 +33,23 @@
 <div id="hud" class="couche" hidden>
   <div id="hud-gauche">
     <div class="jauge" title="Vie">
-      <span class="icone">❤</span>
+      <span class="icone icone-vie" aria-hidden="true">✧</span>
       <div class="piste"><div id="barre-vie" class="remplissage vie"></div></div>
       <span id="txt-vie" class="valeur">100</span>
     </div>
     <div class="jauge" title="Luciole">
-      <span class="icone">💡</span>
+      <span class="icone icone-lum" aria-hidden="true">◉</span>
       <div class="piste"><div id="barre-lum" class="remplissage lum"></div></div>
       <span id="txt-lum" class="valeur">10s</span>
     </div>
     <div id="jauges-bas">
       <span id="trema-pips" class="pips"></span>
-      <span id="score-val" class="score">★ 0</span>
+      <span class="score" title="Éclats récupérés"><span aria-hidden="true">◇</span><span id="score-val">0</span></span>
       <span id="dash-pip" class="dash" title="Élan">⚡</span>
     </div>
   </div>
   <div id="hud-droite">
-    <div id="quete-rapide"><span class="quete-titre">🎯 QUÊTE</span><span id="quete-texte"></span></div>
+    <div id="quete-rapide"><span class="quete-titre">✦ QUÊTE</span><span id="quete-texte"></span></div>
     <div id="effets"></div>
   </div>
   <div id="barre-boss" hidden>
@@ -60,14 +59,14 @@
 </div>
 
 <div id="haut" class="couche" hidden>
-  <button id="b-quetes" type="button" aria-label="Quêtes" title="Quêtes">📜</button>
-  <button id="b-son" type="button" aria-label="Son" title="Son">🔊</button>
-  <button id="b-secousse" type="button" aria-label="Secousse" title="Secousse">📳</button>
-  <button id="b-pause" type="button" aria-label="Pause" title="Pause">⏸</button>
+  <button id="b-quetes" type="button" aria-label="Quêtes" title="Quêtes">⌖</button>
+  <button id="b-son" type="button" aria-label="Son" title="Son">♫</button>
+  <button id="b-secousse" type="button" aria-label="Secousse" title="Secousse">≈</button>
+  <button id="b-pause" type="button" aria-label="Pause" title="Pause">Ⅱ</button>
 </div>
 
 <aside id="journal" class="couche" hidden aria-label="Journal de quêtes">
-  <h2>📜 Journal d’aventure</h2>
+  <h2>⌖ Journal d’aventure</h2>
   <div id="journal-contenu"></div>
   <button id="b-fermer-journal" class="bouton s" type="button">Fermer</button>
 </aside>
@@ -80,9 +79,9 @@
     <button data-k="d" class="pad-bouton dir" type="button" aria-label="Droite">▶</button>
   </div>
   <div class="pad-groupe">
-    <button data-k="l" class="pad-bouton petit" type="button" aria-label="Luciole">💡</button>
-    <button data-k="dash" class="pad-bouton petit" type="button" aria-label="Élan">⚡</button>
-    <button data-k="s" class="pad-bouton saut" type="button" aria-label="Sauter">⤒</button>
+    <button data-k="l" class="pad-bouton petit" type="button" aria-label="Luciole">◉</button>
+    <button data-k="dash" class="pad-bouton petit" type="button" aria-label="Élan">⇢</button>
+    <button data-k="s" class="pad-bouton saut" type="button" aria-label="Sauter">↑</button>
   </div>
 </div>
 
@@ -93,15 +92,6 @@
   </div>
 </div>
 
-<div id="orientation" class="couche" hidden>
-  <span>📱 ↻</span>
-  <p>Pour une vue plus large, tourne ton téléphone à l’horizontale.</p>
-  <button id="b-fermer-orientation" class="bouton s" type="button">Continuer quand même</button>
-</div>
-
-<script type="importmap">
-{ "imports": { "three": "./assets/vendor/three.module.min.js" } }
-</script>
 <script type="module" src="game.js"></script>
 </body>
 </html>
