@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="description" content="Anaïs et le Tigre Blanc — jeu de plateforme d'aventure en français. Retrouve les trémas volés et corrige le nom d'Anaïs.">
+<meta name="claude:search" content="Jeu de plateforme d'aventure en français : Anaïs poursuit un tigre blanc qui a mal écrit son prénom, avec une luciole pour éclairer et un papillon pour guider. Cinématiques, pièges, salles sombres, quêtes, bonus, malus et boss.">
+<title>Anaïs et le Tigre Blanc</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="jeu" aria-label="Zone de jeu"></canvas>
+
+<div id="cadre" aria-hidden="true"></div>
+
+<div id="cine" class="couche" hidden>
+  <div class="barre barre-haut"><span class="filet"></span></div>
+  <div class="barre barre-bas"><span class="filet"></span></div>
+  <div id="sous-titre"><p id="texte-cine"></p><div id="points-cine"></div></div>
+  <button id="passer" class="bouton-passer" type="button">Passer l’intro ▶▶</button>
+</div>
+
+<div id="hud" class="couche" hidden>
+  <div id="hud-gauche">
+    <div class="jauge" title="Vie">
+      <span class="icone">❤</span>
+      <div class="piste"><div id="barre-vie" class="remplissage vie"></div></div>
+      <span id="txt-vie" class="valeur">100</span>
+    </div>
+    <div class="jauge" title="Luciole">
+      <span class="icone">💡</span>
+      <div class="piste"><div id="barre-lum" class="remplissage lum"></div></div>
+      <span id="txt-lum" class="valeur">10s</span>
+    </div>
+    <div id="jauges-bas">
+      <span id="trema-pips" class="pips"></span>
+      <span id="score-val" class="score">★ 0</span>
+      <span id="dash-pip" class="dash" title="Élan">⚡</span>
+    </div>
+  </div>
+  <div id="hud-droite">
+    <div id="quete-rapide"><span class="quete-titre">🎯 QUÊTE</span><span id="quete-texte"></span></div>
+    <div id="effets"></div>
+  </div>
+  <div id="barre-boss" hidden>
+    <div id="boss-nom">TIGRE BLANC</div>
+    <div class="piste-boss"><div id="boss-remplissage"></div></div>
+  </div>
+</div>
+
+<div id="haut" class="couche" hidden>
+  <button id="b-quetes" type="button" aria-label="Quêtes" title="Quêtes">📜</button>
+  <button id="b-son" type="button" aria-label="Son" title="Son">🔊</button>
+  <button id="b-secousse" type="button" aria-label="Secousse" title="Secousse">📳</button>
+  <button id="b-pause" type="button" aria-label="Pause" title="Pause">⏸</button>
+</div>
+
+<aside id="journal" class="couche" hidden aria-label="Journal de quêtes">
+  <h2>📜 Journal d’aventure</h2>
+  <div id="journal-contenu"></div>
+  <button id="b-fermer-journal" class="bouton s" type="button">Fermer</button>
+</aside>
+
+<div id="toasts" class="couche" aria-live="polite"></div>
+
+<div id="pad" class="couche" hidden>
+  <div class="pad-groupe">
+    <button data-k="g" class="pad-bouton dir" type="button" aria-label="Gauche">◀</button>
+    <button data-k="d" class="pad-bouton dir" type="button" aria-label="Droite">▶</button>
+  </div>
+  <div class="pad-groupe">
+    <button data-k="l" class="pad-bouton petit" type="button" aria-label="Luciole">💡</button>
+    <button data-k="dash" class="pad-bouton petit" type="button" aria-label="Élan">⚡</button>
+    <button data-k="s" class="pad-bouton saut" type="button" aria-label="Sauter">⤒</button>
+  </div>
+</div>
+
+<div id="menu" class="couche" hidden>
+  <div id="carte">
+    <div class="ornement">¨</div>
+    <div id="contenu-menu"></div>
+  </div>
+</div>
+
+<div id="orientation" class="couche" hidden>
+  <span>📱 ↻</span>
+  <p>Pour une vue plus large, tourne ton téléphone à l’horizontale.</p>
+  <button id="b-fermer-orientation" class="bouton s" type="button">Continuer quand même</button>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
