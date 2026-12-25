@@ -4,6 +4,8 @@ import { clone as cloneSkinned } from './assets/vendor/utils/SkeletonUtils.js';
 
 const PX = 1 / 48;
 const SOL = 320;
+const HAUTEUR_JOUEUSE = 38 * PX;
+const PIED_SUR_SOL = .065;
 const gx = x => x * PX;
 const gy = y => (SOL - y) * PX;
 const hasard = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -96,14 +98,15 @@ class Acteur {
   constructor(gltf, { hauteur = 1, teinte = null, eclat = null } = {}) {
     this.root = new THREE.Group();
     this.modele = cloneSkinned(gltf.scene);
-    this.modele.scale.setScalar(.5 * hauteur);
+    const hauteurModele = new THREE.Box3().setFromObject(this.modele).getSize(new THREE.Vector3()).y;
+    this.modele.scale.setScalar(HAUTEUR_JOUEUSE * hauteur / hauteurModele);
     this.root.add(this.modele);
     if (teinte || eclat) {
       this.modele.traverse(o => {
         if (!o.isMesh) return;
         o.material = o.material.clone();
         if (teinte) o.material.color.multiply(coul(teinte));
-        if (eclat) { o.material.emissive = coul(eclat); o.material.emissiveIntensity = .25; }
+        if (eclat) { o.material.emissive = coul(eclat); o.material.emissiveIntensity = .75; }
       });
     }
     this.modele.traverse(o => {
@@ -589,13 +592,29 @@ export class Monde3D {
     });
 
     gp.ennemis = L.ennemis.map(e => {
-      const a = new Acteur(modele.anais, { hauteur: .85, teinte: '#aab4d8', eclat: '#405080' });
+      const a = new Acteur(modele.anais, { hauteur: .85, teinte: '#c0c9e8', eclat: '#546fbe' });
+      const taille = new THREE.Box3().setFromObject(a.modele).getSize(new THREE.Vector3());
+      a.modele.scale.set(
+        a.modele.scale.x * .66 / taille.x,
+        a.modele.scale.y,
+        a.modele.scale.z * .66 / taille.z
+      );
       a.jouer('zombie-walk', 0, 1.1);
       a.face(e.v > 0 ? 1 : -1, 0, true);
-      const mot = spriteTexte(e.mot, '#ffd21f', .45);
-      mot.position.set(0, 1.7, .4);
-      a.root.add(mot);
+      const plaque = new THREE.Group();
+      const cadre = new THREE.MeshStandardMaterial({ color: '#ffd21f', emissive: '#9b6800', emissiveIntensity: .8, roughness: .4, metalness: .25 });
+      const fond = new THREE.MeshBasicMaterial({ color: '#10131a' });
+      plaque.add(
+        this.boiteMat(1.56, .62, .06, cadre, 0, 0, 0, false),
+        this.boiteMat(1.44, .5, .05, fond, 0, 0, .05, false)
+      );
+      const mot = spriteTexte(e.mot, '#fff3b0', .54);
+      mot.position.set(0, 0, .1);
+      plaque.add(mot);
+      plaque.position.set(0, .95, .45);
+      a.root.add(plaque);
       a.mot = mot;
+      a.plaque = plaque;
       this.monde.add(a.root);
       return a;
     });
@@ -714,7 +733,7 @@ export class Monde3D {
     const cine = new THREE.Group();
     this.monde.add(cine);
     this.cineGroup = cine;
-    const x = this.vueW * PX / 2, sol = gy(SOL - 40);
+    const x = this.vueW * PX / 2, sol = PIED_SUR_SOL;
 
     const hero = new Acteur(modele.anais, { hauteur: 1.05 });
     const tig = this.creerTigre(1.05);
@@ -827,8 +846,8 @@ export class Monde3D {
     const x = this.vueW * PX / 2;
     hero.jouer('idle-a');
     hero.face(1, 1);
-    hero.root.position.set(x - 2.4, 0, .3);
-    tig.g.position.set(x + 2, 0, .2);
+    hero.root.position.set(x - 2.4, PIED_SUR_SOL, .3);
+    tig.g.position.set(x + 2, PIED_SUR_SOL, .2);
     tig.t.rotation.y = -Math.PI / 2;
     pap.root.position.set(x - .8, 2 + Math.sin(temps * 1.6) * .4, .7);
     pap.m.scale.y = .2 * (.6 + .4 * Math.abs(Math.sin(temps * 12)));
@@ -852,7 +871,7 @@ export class Monde3D {
     this.cameraSuivre(cam, secX, secY);
 
     const hero = g.hero;
-    hero.root.position.set(gx(P.x + P.w / 2), gy(P.y + P.h), .25);
+    hero.root.position.set(gx(P.x + P.w / 2), gy(P.y + P.h) + PIED_SUR_SOL, .25);
     hero.face(P.dir, dt);
     const vit = Math.abs(P.vx);
     if (P.dash > 0) hero.jouer('jog', .08, 1.8);
@@ -932,11 +951,11 @@ export class Monde3D {
       const a = g.ennemis[i];
       a.root.visible = !e.mort;
       if (e.mort) return;
-      a.root.position.set(gx(e.x + 22), gy(e.y + 38), .2);
+      a.root.position.set(gx(e.x + 22), gy(e.y + 22) + PIED_SUR_SOL, .2);
       a.face(e.v > 0 ? 1 : -1, dt);
       a.jouer('zombie-walk', .15, 1 + i * .08);
       a.maj(dt);
-      a.mot.position.y = 1.65 + Math.sin(temps * 4 + e.phase) * .07;
+      a.plaque.position.y = .95 + Math.sin(temps * 4 + e.phase) * .035;
     });
     g.scies.forEach((s, i) => {
       const [x, y, a] = L.d.scies[i];
@@ -957,14 +976,11 @@ export class Monde3D {
       if (b.k === 'tigre' && g.tigre) {
         const tig = g.tigre;
         tig.g.visible = true;
-        const charge = b.etat === 'charge';
-        tig.g.position.set(gx(b.x + b.w / 2), gy(b.y + b.h) + (charge ? Math.abs(Math.sin(temps * 14)) * .12 : Math.sin(temps * 4) * .04), .2);
+        tig.g.position.set(gx(b.x + b.w / 2), gy(b.y + b.h) + PIED_SUR_SOL, .2);
         const vers = P.x < b.x + b.w / 2 ? -1 : 1;
         tig.tour += (((vers >= 0 ? Math.PI / 2 : -Math.PI / 2) - tig.tour + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 10);
         tig.t.rotation.y = tig.tour;
-        tig.t.rotation.x = charge ? Math.sin(temps * 18) * .05 : 0;
-        tig.lum.color = coul(b.blesse > 0 ? '#ff8a70' : b.etat === 'prepare' ? '#ffffff' : '#ffe8b0');
-        tig.lum.intensity = b.etat === 'prepare' ? 2.2 : .8;
+        this.animerTigre(tig, temps, b.etat, b.blesse > 0);
       } else if (g.gomme) {
         g.gomme.g.visible = true;
         g.gomme.g.position.set(gx(b.x + b.w / 2), gy(b.y + b.h), .2);
