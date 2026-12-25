@@ -919,7 +919,7 @@ function gagne(){
       [['▶ Niveau suivant',()=>presenter(niv+1)],['Rejouer',()=>presenter(niv),'s'],['Menu principal',titre,'s']]);
   } else {
     enregistrer();
-    cine(FIN,()=>menu('<h1>ANAÏS</h1><h2>Aventure terminée 👑</h2><p>Le Tigre Blanc a enfin corrigé sa faute.<br>Score final : ★ '+score+'</p><p class="sous">Signé : quelqu’un qui n’oublie plus tes deux points. 💛</p>',[['Rejouer',titre]]));
+    cine(FIN,()=>menu('<h1>ANAÏS</h1><h2>Aventure terminée 👑</h2><h2>Joyeux Noël ANAÏS</h2><p>Le Tigre Blanc a enfin corrigé sa faute.<br>Score final : ★ '+score+'</p><p class="sous">Signé : quelqu’un qui n’oublie plus tes deux points. 💛</p>',[['Rejouer',titre]]));
   }
 }
 
