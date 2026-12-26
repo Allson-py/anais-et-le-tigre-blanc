@@ -69,240 +69,118 @@ function drawGirl(ctx, x, foot, dir, time, action = 'idle', scale = 1) {
   ctx.scale(dir * scale, scale);
   const running = action === 'run' || action === 'dash';
   const airborne = action === 'jump';
-  const stride = running ? Math.sin(time * 14) * 5 : Math.sin(time * 2) * 1.2;
-  const bob = running ? Math.abs(Math.sin(time * 14)) * 2.5 : Math.sin(time * 2.5) * 1.3;
-  const wind = running ? 5 + Math.abs(Math.sin(time * 9)) * 4 : Math.sin(time * 2) * 2;
+  const step = running ? Math.sin(time * 14) * 4 : Math.sin(time * 2) * 1.2;
+  const bob = running ? Math.abs(Math.sin(time * 14)) * 2 : Math.sin(time * 2.5) * 1.3;
   ctx.translate(0, -bob);
-
-  ctx.beginPath();
-  ctx.moveTo(-8, -34);
-  ctx.bezierCurveTo(-24 - wind, -36, -30 - wind, -18, -24 - wind * .6, -5);
-  ctx.quadraticCurveTo(-14, -10, -7, -27);
-  ctx.closePath();
-  ctx.fillStyle = '#2b1f33'; ctx.fill();
-  ctx.lineWidth = 1.8; ctx.strokeStyle = '#10131b'; ctx.stroke();
-  trait(ctx, g => { g.moveTo(-11, -31); g.quadraticCurveTo(-22 - wind, -27, -25 - wind, -10); }, '#a77ba8', 1.4);
 
   if (airborne) {
     trait(ctx, g => {
-      g.moveTo(-7, -9); g.lineTo(-13, -2); g.lineTo(-19, -6);
-      g.moveTo(3, -9); g.lineTo(9, -3); g.lineTo(15, -7);
-    }, '#1b2c36', 3.4);
+      g.moveTo(-7, -8); g.lineTo(-12, -1); g.lineTo(-18, -5);
+      g.moveTo(2, -8); g.lineTo(8, -2); g.lineTo(14, -6);
+    }, '#dfc6bb', 3);
     trait(ctx, g => {
-      g.moveTo(-19, -6); g.lineTo(-13, -3);
-      g.moveTo(15, -7); g.lineTo(9, -4);
-    }, '#b6e3df', 1.6);
+      g.moveTo(-21, -5); g.lineTo(-15, -2);
+      g.moveTo(11, -6); g.lineTo(17, -3);
+    }, '#f0d9cb', 2.5);
   } else {
-    trait(ctx, g => { g.moveTo(-3, -24); g.lineTo(-5 + stride, -3); }, '#1c2d36', 3.4);
-    trait(ctx, g => { g.moveTo(4, -24); g.lineTo(6 - stride, -3); }, '#1c2d36', 3.4);
     trait(ctx, g => {
-      g.moveTo(-10 + stride, -2); g.lineTo(-2 + stride, -2);
-      g.moveTo(1 - stride, -2); g.lineTo(10 - stride, -2);
-    }, '#c9b7a6', 2.4);
+      g.moveTo(-2, -25); g.quadraticCurveTo(-19, -29, -20 - step, -8);
+      g.quadraticCurveTo(-8, -12, 1, -7);
+    }, '#d8cde1', 2);
+    trait(ctx, g => {
+      g.moveTo(-7, -7); g.lineTo(-9 + step, -2);
+      g.moveTo(2, -7); g.lineTo(5 - step, -2);
+    }, '#dfc6bb', 3);
+    trait(ctx, g => {
+      g.moveTo(-12 + step, -2); g.lineTo(-5 + step, -2);
+      g.moveTo(2 - step, -2); g.lineTo(9 - step, -2);
+    }, '#f0d9cb', 2.5);
   }
 
   ctx.beginPath();
-  ctx.moveTo(-11, -33); ctx.quadraticCurveTo(-20, -22, -14, -6);
-  ctx.quadraticCurveTo(-1, -1, 15, -8); ctx.lineTo(10, -28);
-  ctx.quadraticCurveTo(1, -36, -11, -33);
-  ctx.closePath();
+  ctx.moveTo(-10, -32); ctx.quadraticCurveTo(-19, -23, -13, -6);
+  ctx.quadraticCurveTo(0, -2, 14, -7); ctx.lineTo(9, -27);
+  ctx.quadraticCurveTo(1, -35, -10, -32);
   ctx.fillStyle = '#243944'; ctx.fill();
-  ctx.lineWidth = 2.4; ctx.strokeStyle = '#10131b'; ctx.stroke();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#b6e3df'; ctx.stroke();
   trait(ctx, g => {
-    g.moveTo(-13, -11); g.quadraticCurveTo(-2, -16, 12, -10);
-    g.moveTo(-9, -29); g.quadraticCurveTo(0, -23, 10, -28);
+    g.moveTo(-12, -11); g.quadraticCurveTo(-3, -16, 11, -10);
+    g.moveTo(-8, -28); g.quadraticCurveTo(0, -22, 10, -28);
   }, '#69c5bd', 2);
-  label(ctx, '¨', 2, -21, 8, '#f4dc9c');
-
-  trait(ctx, g => { g.moveTo(-8, -26); g.lineTo(-15 - stride * .5, -18 - stride); }, '#efc3aa', 2.3);
-  trait(ctx, g => { g.moveTo(8, -26); g.lineTo(14 + stride * .5, -19 + stride); }, '#efc3aa', 2.3);
 
   ctx.beginPath();
-  ctx.ellipse(0, -38, 8.6, 10, -.12, 0, Math.PI * 2);
+  ctx.ellipse(0, -37, 8.2, 9.5, -.12, 0, Math.PI * 2);
   ctx.fillStyle = '#efc3aa'; ctx.fill();
-  ctx.lineWidth = 1.8; ctx.strokeStyle = '#10131b'; ctx.stroke();
-
+  ctx.lineWidth = 1.8; ctx.strokeStyle = '#16131b'; ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(-9, -39); ctx.bezierCurveTo(-14, -55, 2, -57, 10, -45);
-  ctx.quadraticCurveTo(11, -41, 8, -39); ctx.quadraticCurveTo(4, -45, -1, -44);
-  ctx.quadraticCurveTo(-4, -36, -9, -39);
-  ctx.closePath();
+  ctx.moveTo(-8, -39); ctx.quadraticCurveTo(-11, -53, 1, -50);
+  ctx.quadraticCurveTo(10, -50, 9, -40); ctx.quadraticCurveTo(5, -45, 0, -44);
+  ctx.quadraticCurveTo(-2, -38, -8, -39);
   ctx.fillStyle = '#493049'; ctx.fill();
   ctx.lineWidth = 1.8; ctx.strokeStyle = '#d5a9cf'; ctx.stroke();
-  trait(ctx, g => { g.moveTo(-6, -48); g.quadraticCurveTo(1, -53, 8, -47); }, '#a77ba8', 1.4);
-
-  ellipse(ctx, 3.4, -38, 1.2, 1.6, '#1c1722', null);
-  ellipse(ctx, 3.8, -38.6, .45, .55, '#fff6e8', null);
-  trait(ctx, g => { g.moveTo(1, -41.5); g.lineTo(5.5, -42.4); }, '#493049', 1.2);
-  trait(ctx, g => { g.moveTo(4, -33); g.quadraticCurveTo(6, -32, 7.4, -34); }, '#9a555d', 1);
+  ellipse(ctx, 3, -37, 1.05, 1.45, '#25212a', null);
+  trait(ctx, g => { g.moveTo(4, -33); g.quadraticCurveTo(6, -32, 7, -34); }, '#9a555d', 1);
+  trait(ctx, g => { g.moveTo(-8, -25); g.lineTo(-14, -20 - step); }, '#efc3aa', 2.2);
+  trait(ctx, g => { g.moveTo(8, -25); g.lineTo(14, -20 + step); }, '#efc3aa', 2.2);
+  ellipse(ctx, 0, -26, 2, 2, '#f4dc9c', '#10131b', 1);
   ctx.restore();
 }
 
-function drawTiger(ctx, x, foot, dir, time, action = 'idle', scale = 1, boss = false) {
+function drawTiger(ctx, x, foot, dir, time, action = 'idle', scale = 1) {
   ctx.save();
   ctx.translate(x, foot);
   ctx.scale(dir * scale, scale);
-  const charge = action === 'charge';
-  const stunned = action === 'sonne';
-  const laugh = action === 'rire';
-  const rush = charge || action === 'saut';
-  const bob = rush ? Math.abs(Math.sin(time * 13)) * 4 : Math.sin(time * 2.4) * 1.6;
-  const gait = rush ? Math.sin(time * 13) * 7 : Math.sin(time * 2.4) * 1.5;
-  const breath = Math.sin(time * 2.2) * 1.5;
+  const running = action === 'charge' || action === 'saut';
+  const bob = running ? Math.abs(Math.sin(time * 13)) * 4 : Math.sin(time * 2.4) * 1.5;
   ctx.translate(0, -bob);
+  const gait = running ? Math.sin(time * 13) * 5 : Math.sin(time * 2.4) * 1.5;
 
-  if (boss) {
-    glow(ctx, 2, -38, 86 + Math.sin(time * 3) * 6, '#5b8fb3');
-    glow(ctx, -24, -52, 56, '#6e547f');
-    for (let i = 0; i < 9; i++) {
-      const mx = -64 + hash(i * 7) * 132 + Math.sin(time * (1.1 + hash(i) * .8) + i) * 6;
-      const my = -78 + ((hash(i * 3) * 82 - time * (7 + hash(i * 5) * 9)) % 82 + 82) % 82;
-      ellipse(ctx, mx, my, 1.4 + hash(i * 11), 1.4 + hash(i * 11), i % 3 ? '#d6f1ff' : '#e2c8ea', null);
-    }
-  } else if (charge) {
-    glow(ctx, 4, -32, 58, '#8fc2df');
-  }
-
-  ellipse(ctx, 0, -1, boss ? 48 : 40, 7, 'rgba(6,8,16,.55)', null);
-
-  const tailWave = Math.sin(time * (charge ? 9 : 3.2)) * (charge ? 9 : 5);
   trait(ctx, g => {
-    g.moveTo(-28, -32);
-    g.bezierCurveTo(-52, -36, -64 + tailWave * .3, -56 + tailWave, -74, -64 + tailWave);
-  }, '#f4f0e8', boss ? 9 : 7);
+    g.moveTo(-20, -28); g.bezierCurveTo(-38, -34, -46, -52, -39, -59);
+    g.bezierCurveTo(-33, -65, -29, -55, -35, -50);
+  }, '#ece9e4', 5);
   trait(ctx, g => {
-    g.moveTo(-28, -32);
-    g.bezierCurveTo(-52, -36, -64 + tailWave * .3, -56 + tailWave, -74, -64 + tailWave);
-  }, '#141520', 2.6);
-  for (const [tx, ty] of [[-44, -40], [-55, -50], [-66, -58]]) {
-    trait(ctx, g => { g.moveTo(tx - 3, ty - 3); g.lineTo(tx + 4, ty + 3); }, '#2b2b3b', 3.2);
-  }
-  ctx.beginPath();
-  ctx.ellipse(-76, -65 + tailWave, 7, 5, -.7, 0, Math.PI * 2);
-  ctx.fillStyle = '#2b2b3b'; ctx.fill();
-  ctx.strokeStyle = '#141520'; ctx.lineWidth = 1.8; ctx.stroke();
+    g.moveTo(-20, -28); g.bezierCurveTo(-38, -34, -46, -52, -39, -59);
+    g.bezierCurveTo(-33, -65, -29, -55, -35, -50);
+  }, '#343446', 1.8);
 
   for (const [i, legX] of [-1, 1].entries()) {
     const swing = (i ? -1 : 1) * gait;
     trait(ctx, g => {
-      g.moveTo(legX * 21 - 4, -26);
-      g.quadraticCurveTo(legX * 25 + swing, -15, legX * 23 + swing, -4);
-      g.quadraticCurveTo(legX * 26 + swing, -1, legX * 33 + swing, -2);
-    }, '#f0ece4', boss ? 11 : 9);
+      g.moveTo(legX * 19, -20); g.lineTo(legX * 20 + swing, -7);
+      g.quadraticCurveTo(legX * 21 + swing, -3, legX * 26 + swing, -3);
+    }, '#f4f0e8', 8);
     trait(ctx, g => {
-      g.moveTo(legX * 21 - 4, -26);
-      g.quadraticCurveTo(legX * 25 + swing, -15, legX * 23 + swing, -4);
-      g.quadraticCurveTo(legX * 26 + swing, -1, legX * 33 + swing, -2);
-    }, '#141520', 2.2);
-    for (const c of [-3, 1, 5]) {
-      trait(ctx, g => { g.moveTo(legX * 31 + swing + c, -3); g.lineTo(legX * 36 + swing + c, 0); }, '#e9e4da', 1.8);
-    }
+      g.moveTo(legX * 19, -20); g.lineTo(legX * 20 + swing, -7);
+      g.quadraticCurveTo(legX * 21 + swing, -3, legX * 26 + swing, -3);
+    }, '#292a39', 2);
   }
-
-  ctx.beginPath();
-  ctx.ellipse(-3, -30 + breath * .2, boss ? 40 : 34, boss ? 21 : 18, -.06, 0, Math.PI * 2);
-  ctx.fillStyle = '#f4f0e8'; ctx.fill();
-  ctx.lineWidth = 2.8; ctx.strokeStyle = '#141520'; ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(-6, -22, 30, 10, -.04, 0, Math.PI);
-  ctx.fillStyle = '#d9d3ca'; ctx.fill();
-
-  for (const [sx, sy, len] of [[-30, -40, 14], [-18, -46, 17], [-5, -49, 18], [8, -47, 16], [19, -42, 12]]) {
-    ctx.beginPath();
-    ctx.moveTo(sx - 3, sy);
-    ctx.quadraticCurveTo(sx + 2, sy + len * .55, sx + 1, sy + len);
-    ctx.quadraticCurveTo(sx - 4, sy + len * .6, sx - 3, sy);
-    ctx.closePath();
-    ctx.fillStyle = '#262637'; ctx.fill();
+  ellipse(ctx, -1, -26, 30, 16, '#eeeae1', '#292a39', 2.5);
+  for (const sx of [-18, -5, 10, 21]) {
+    trait(ctx, g => {
+      g.moveTo(sx - 3, -39); g.quadraticCurveTo(sx + 2, -33, sx + 1, -27);
+    }, '#303041', 3.5);
   }
-
-  ctx.beginPath();
-  ctx.moveTo(10, -44);
-  ctx.lineTo(16, -57); ctx.lineTo(19, -46);
-  ctx.lineTo(24, -58); ctx.lineTo(26, -44);
-  ctx.lineTo(31, -52); ctx.lineTo(29, -34);
-  ctx.closePath();
-  ctx.fillStyle = '#f6f2ea'; ctx.fill();
-  ctx.lineWidth = 2; ctx.strokeStyle = '#141520'; ctx.stroke();
-
-  ctx.beginPath();
-  ctx.ellipse(29, -45, boss ? 18 : 16, boss ? 16 : 14, -.12, 0, Math.PI * 2);
-  ctx.fillStyle = '#f6f2ea'; ctx.fill();
-  ctx.lineWidth = 2.6; ctx.strokeStyle = '#141520'; ctx.stroke();
-
-  for (const [ex, ey, tip] of [[18, -57, 15], [38, -58, 17]]) {
-    ctx.beginPath();
-    ctx.moveTo(ex - 6, ey + 9); ctx.lineTo(ex - 2, ey - tip); ctx.lineTo(ex + 6, ey + 8);
-    ctx.closePath();
-    ctx.fillStyle = '#f4f0e8'; ctx.fill();
-    ctx.lineWidth = 2.2; ctx.strokeStyle = '#141520'; ctx.stroke();
-    trait(ctx, g => { g.moveTo(ex - 2, ey - 2); g.lineTo(ex, ey - tip + 4); }, '#a2768b', 1.8);
-  }
-
   trait(ctx, g => {
-    g.moveTo(21, -52); g.lineTo(25, -53); g.moveTo(25, -56); g.lineTo(32, -56);
-    g.moveTo(27, -50); g.lineTo(34, -50);
-  }, '#262637', 2.2);
+    g.moveTo(12, -30); g.quadraticCurveTo(25, -34, 27, -47);
+  }, '#f3ede3', 3);
 
   ctx.beginPath();
-  ctx.moveTo(36, -42); ctx.quadraticCurveTo(49, -44, 54, -37);
-  ctx.quadraticCurveTo(49, -30, 36, -32);
-  ctx.closePath();
-  ctx.fillStyle = '#fbf8f2'; ctx.fill();
-  ctx.lineWidth = 2.2; ctx.strokeStyle = '#141520'; ctx.stroke();
-  ellipse(ctx, 52, -37, 3.4, 2.6, '#2b2b3b', null);
-
-  for (const fy of [-34, -29]) {
-    trait(ctx, g => { g.moveTo(44, fy); g.lineTo(54, fy + (fy === -34 ? 1 : -1)); }, '#262637', 2);
+  ctx.ellipse(27, -39, 15, 13, -.12, 0, Math.PI * 2);
+  ctx.fillStyle = '#f4f0e8'; ctx.fill();
+  ctx.lineWidth = 2.2; ctx.strokeStyle = '#292a39'; ctx.stroke();
+  for (const ex of [19, 33]) {
+    ctx.beginPath(); ctx.moveTo(ex - 5, -47); ctx.lineTo(ex - 2, -58); ctx.lineTo(ex + 4, -47);
+    ctx.closePath(); ctx.fillStyle = '#eeeae1'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#292a39'; ctx.stroke();
+    trait(ctx, g => { g.moveTo(ex - 3, -49); g.lineTo(ex, -54); }, '#a2768b', 1.5);
   }
-  trait(ctx, g => { g.moveTo(48, -34); g.lineTo(62, -38 + Math.sin(time * 3) * 2); g.moveTo(48, -31); g.lineTo(63, -29 + Math.sin(time * 3 + 1) * 2); }, '#e9e4da', 1.1);
-  trait(ctx, g => { g.moveTo(34, -31); g.lineTo(30, -37); }, '#a2768b', 1.6);
-
-  if (stunned) {
-    label(ctx, 'x x', 37, -48, 13, '#f4dc9c');
-    trait(ctx, g => {
-      for (let i = 0; i < 3; i++) {
-        const a = time * 4 + i * 2.1, sx = 35 + Math.cos(a) * 16, sy = -65 + Math.sin(a) * 5;
-        g.moveTo(sx - 3, sy); g.lineTo(sx + 3, sy); g.moveTo(sx, sy - 3); g.lineTo(sx, sy + 3);
-      }
-    }, '#f4dc9c', 2.2);
-  } else {
-    const eyeY = charge ? -45 : -46;
-    for (const [ex, tilt] of [[26, -1], [41, 1]]) {
-      ctx.beginPath();
-      ctx.moveTo(ex - 5, eyeY + tilt * 1.5);
-      ctx.quadraticCurveTo(ex, eyeY - 4, ex + 5, eyeY + tilt * 1.5);
-      ctx.quadraticCurveTo(ex, eyeY + 3, ex - 5, eyeY + tilt * 1.5);
-      ctx.closePath();
-      ctx.fillStyle = charge ? '#ffe39a' : '#f2c66d'; ctx.fill();
-      ctx.lineWidth = 1.6; ctx.strokeStyle = '#141520'; ctx.stroke();
-      ellipse(ctx, ex + .5, eyeY - .3, 1.1, 2.8, '#141520', null);
-      ellipse(ctx, ex - 1.2, eyeY - 1.4, .7, .8, '#fff9e6', null);
-    }
-  }
-
-  ctx.beginPath();
-  ctx.moveTo(36, -28); ctx.lineTo(43, -28); ctx.lineTo(46, -24);
-  ctx.lineTo(41, -21); ctx.lineTo(37, -24); ctx.closePath();
-  ctx.fillStyle = '#1c1c28'; ctx.fill();
-  if (charge || laugh) {
-    trait(ctx, g => {
-      g.moveTo(39, -26); g.lineTo(41, -20); g.lineTo(43, -26);
-      g.moveTo(46, -26); g.lineTo(48, -21); g.lineTo(50, -26);
-    }, '#ffffff', 2);
-  }
-  trait(ctx, g => { g.moveTo(31, -24); g.quadraticCurveTo(39, laugh ? -18 : -21, 49, -25); }, '#141520', 2.2);
-
-  if (charge) {
-    glow(ctx, 60, -34, 34, '#8fc2df');
-    for (let i = 0; i < 4; i++) {
-      trait(ctx, g => {
-        const yy = -30 - i * 5;
-        g.moveTo(56 + i * 3, yy);
-        g.quadraticCurveTo(68 + i * 4, yy - 2 + Math.sin(time * 12 + i) * 3, 79 + i * 3, yy - 5);
-      }, '#d6f1ff', 1.4);
-    }
-  }
+  ellipse(ctx, 33, -40, 2, 2.5, '#242433', null);
+  ellipse(ctx, 39, -34, 2.4, 1.8, '#bd8b95', '#292a39', 1);
+  trait(ctx, g => {
+    g.moveTo(13, -45); g.lineTo(17, -39);
+    g.moveTo(25, -48); g.lineTo(28, -42);
+  }, '#343446', 2.5);
   ctx.restore();
 }
 
@@ -330,45 +208,28 @@ function drawBoss(ctx, b, time, dir = -1, camera = 0) {
   const x = b.x - camera + b.w / 2;
   const foot = b.y + b.h;
   if (b.k === 'tigre') {
-    drawTiger(ctx, x, foot + 2, dir, time, b.etat, 1.9, true);
-    if (b.etat === 'rire') label(ctx, '?!', x + 46, b.y - 28, 18, '#d8c7e8');
+    drawTiger(ctx, x, foot, dir, time, b.etat, 1.45);
+    if (b.etat === 'rire') label(ctx, '?!', x + 28, b.y - 9, 16, '#d8c7e8');
     return;
   }
 
   const bounce = b.etat === 'charge' ? Math.abs(Math.sin(time * 13)) * 5 : Math.sin(time * 3) * 1.5;
   ctx.save();
   ctx.translate(x, foot - bounce);
-  glow(ctx, 0, -34, 74, '#6e547f');
-  ellipse(ctx, 0, -1, 38, 6, 'rgba(6,8,16,.55)', null);
   ctx.beginPath();
-  ctx.moveTo(-32, -3); ctx.lineTo(-37, -22); ctx.lineTo(-34, -28); ctx.lineTo(-39, -46);
-  ctx.lineTo(-33, -60); ctx.lineTo(-22, -64); ctx.lineTo(-12, -58);
-  ctx.lineTo(2, -66); ctx.lineTo(16, -59); ctx.lineTo(27, -64);
-  ctx.lineTo(36, -48); ctx.lineTo(31, -26); ctx.lineTo(35, -14); ctx.lineTo(28, -3);
-  ctx.quadraticCurveTo(0, 3, -32, -3);
-  ctx.closePath();
+  ctx.moveTo(-30, -3); ctx.lineTo(-35, -48); ctx.quadraticCurveTo(-33, -61, -20, -61);
+  ctx.lineTo(24, -61); ctx.quadraticCurveTo(35, -60, 33, -46); ctx.lineTo(28, -3);
+  ctx.quadraticCurveTo(0, 2, -30, -3);
   ctx.fillStyle = '#e8e4dc'; ctx.fill();
-  ctx.lineWidth = 3; ctx.strokeStyle = '#141520'; ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-34, -27); ctx.lineTo(33, -27); ctx.lineTo(30, -6);
-  ctx.quadraticCurveTo(0, 1, -30, -6); ctx.closePath();
-  ctx.fillStyle = '#c9788c'; ctx.fill();
-  ctx.lineWidth = 2; ctx.strokeStyle = '#4a2b3a'; ctx.stroke();
-  for (const ex of [-14, 13]) {
-    ctx.beginPath();
-    ctx.moveTo(ex - 7, -44); ctx.lineTo(ex, -49); ctx.lineTo(ex + 7, -44);
-    ctx.lineTo(ex, -34); ctx.closePath();
-    ctx.fillStyle = '#171722'; ctx.fill();
-    ellipse(ctx, ex + 1, -42, 1.6, 1.6, b.etat === 'sonne' ? '#f4dc9c' : '#ff8fa3', null);
+  ctx.lineWidth = 3; ctx.strokeStyle = '#171722'; ctx.stroke();
+  ctx.fillStyle = '#7e6476'; ctx.fillRect(-31, -22, 63, 15);
+  ctx.strokeStyle = '#302635'; ctx.lineWidth = 1.5; ctx.strokeRect(-31, -22, 63, 15);
+  label(ctx, 'GOMME', 0, -15, 9, '#fbf4e7');
+  ellipse(ctx, 0, -41, 4, 5, '#171722', null);
+  trait(ctx, g => { g.moveTo(0, -49); g.quadraticCurveTo(13, -59, 23, -50); }, '#6b5366', 2);
+  for (const side of [-1, 1]) {
+    trait(ctx, g => { g.moveTo(side * 12, -3); g.lineTo(side * 15, 0); }, '#e4d8d2', 3);
   }
-  trait(ctx, g => {
-    g.moveTo(-15, -22); g.lineTo(-9, -17); g.lineTo(-3, -22);
-    g.lineTo(3, -17); g.lineTo(9, -22); g.lineTo(15, -17);
-  }, '#171722', 2.4);
-  for (const [dx, dy] of [[-24, -3], [-8, 0], [12, -1], [26, -4]]) {
-    trait(ctx, g => { g.moveTo(dx, dy - 8); g.lineTo(dx + 2, dy + 4); }, '#8c5468', 2);
-  }
-  label(ctx, 'GOMME', 0, -10, 9, '#fbf4e7');
   ctx.restore();
 }
 
@@ -650,7 +511,7 @@ export class Rendu2D {
 
   dessinerTigreFinal(ctx, { largeur, hauteur, temps }) {
     ctx.clearRect(0, 0, largeur, hauteur);
-    const scale = Math.min(1.35, largeur / 100, hauteur / 76);
-    drawTiger(ctx, largeur / 2, hauteur - 2, -1, temps, 'idle', scale, true);
+    const scale = Math.min(1.25, largeur / 110, hauteur / 78);
+    drawTiger(ctx, largeur / 2, hauteur - 3, -1, temps, 'idle', scale);
   }
 }
