@@ -120,21 +120,132 @@ const NIVEAUX=[
   objets:[['pollen',8,9],['pollen',20,9],['pollen',35,9],['pollen',51,9],['pollen',67,9],['plume',62,9],['coeur',32,6],['coeur',70,9],['bouclier',71,9],['encre',45,9],['aimant',52,6],['vitesse',24,7],['etoile',39,6]],
   drapeaux:[29,72],boss:'tigre',
   missions:[['Luciole maîtresse','Allume les 3 lanternes du repaire','lanternes'],['Étoile secrète','Récupère l’étoile cachée','etoile']]
+},
+{
+  nom:'Le Jardin des Majuscules',quete:'Réveille le Tigre et retrouve le premier carnet',long:100,noir:true,tome:2,acte:1,theme:'jardin',
+  ciel:['#18202f','#05070d'],sols:[[0,18],[22,42],[46,70],[74,100]],
+  p:[[18,9,4],[42,9,4],[70,9,4],[30,8,3],[56,8,3],[82,8,3]],
+  murs:[[50,6,2,4,'tigre']],pics:[[28,2],[62,2]],scies:[],chutes:[26,58],feux:[],dards:[],leviers:[],portes:[],
+  lanternes:[[20,9],[48,9],[76,9]],ennemis:[[30,38],[60,68],[84,92]],
+  objets:[['t',12,9],['t',38,9],['t',64,9],['c',32,6],['c',58,6],['pollen',24,9],['pollen',48,9],['coeur',75,7],['etoile',84,6],['page',10,9,0]],
+  drapeaux:[26,74],missions:[['Carnet I','Trouve le premier carnet du Tome II','pages'],['Étoile secrète','Trouve l’étoile cachée','etoile']]
+},
+{
+  nom:'La Bibliothèque des Points Perdus',quete:'Défais la Gomme-Censeure et récupère 4 trémas',long:115,noir:false,tome:2,acte:1,theme:'bibliotheque',
+  ciel:['#2c2230','#0a0810'],sols:[[0,20],[24,45],[49,72],[76,115]],
+  p:[[20,9,4],[45,9,4],[72,9,4],[32,7,3],[58,7,3],[90,8,3]],
+  pics:[[30,2],[60,2],[88,2]],scies:[[37,9,45],[65,9,55]],chutes:[],feux:[],dards:[[52,7,1,2.4]],leviers:[],portes:[],lanternes:[],
+  ennemis:[[28,40],[54,68],[84,96]],
+  objets:[['t',14,9],['t',38,9],['t',62,9],['t',92,9],['coeur',50,6],['plume',76,9],['etoile',102,6],['page',86,9,1],['c',34,5],['c',58,5]],
+  drapeaux:[26,78],boss:'gomme-censeure',missions:[['Étoile secrète','Trouve l’étoile cachée','etoile'],['Sans faute','Termine avec au moins 70 % de vie','sansfaute']]
+},
+{
+  nom:'Les Égouts de l’Encre',quete:'Épelle A-N-A-Ï-S pour ouvrir les cinq portes',long:120,noir:true,tome:2,acte:1,theme:'egouts',
+  ciel:['#101824','#020306'],sols:[[0,16],[20,38],[42,64],[68,90],[94,120]],
+  p:[[16,9,4],[38,9,4],[64,9,4],[90,9,4],[28,7,3],[52,7,3],[78,7,3]],
+  pics:[[30,2],[54,2],[80,2]],scies:[],chutes:[],feux:[24,50,76],dards:[],
+  leviers:[[26,9,'M1'],[48,9,'M2'],[72,9,'M3'],[96,9,'M4'],[112,9,'M5']],
+  portes:[[36,'M1',4],[60,'M2',4],[84,'M3',4],[106,'M4',4],[118,'M5',4]],
+  lanternes:[[12,9],[44,9],[70,9],[98,9]],ennemis:[[24,34],[50,60],[78,88],[104,114]],
+  objets:[['t',10,9],['t',46,9],['t',74,9],['t',100,9],['pollen',12,9],['pollen',44,9],['pollen',70,9],['pollen',98,9],['coeur',32,6],['bouclier',82,9],['etoile',110,6],['page',58,6,2]],
+  drapeaux:[22,68],missions:[['Mot de passe','Actionne les 5 leviers A-N-A-Ï-S','leviers'],['Étoile secrète','Trouve l’étoile cachée','etoile']]
+},
+{
+  nom:'Le Pont des Accents',quete:'Place les trois accents sur leurs socles',long:125,noir:false,tome:2,acte:2,theme:'pont',
+  ciel:['#1d2a38','#070a12'],sols:[[0,18],[24,42],[48,68],[74,95],[101,125]],
+  p:[[18,9,3,1],[42,9,3,1],[68,9,3,1],[95,9,3,1],[30,7,3],[56,7,3],[82,7,3],[108,7,3]],
+  socles:[[34,7,'¨','accent1'],[60,7,'´','accent2'],[86,7,'ˆ','accent3']],
+  portes:[[40,'accent1',4],[66,'accent2',4],[92,'accent3',4]],
+  pics:[],scies:[[30,9,40],[80,9,50]],chutes:[],feux:[],dards:[],leviers:[],lanternes:[],
+  ennemis:[[26,38],[52,64],[102,118]],
+  objets:[['accent',26,6,'¨'],['accent',52,6,'´'],['accent',78,6,'ˆ'],['t',12,9],['t',50,9],['t',76,9],['t',110,9],['coeur',44,6],['plume',70,9],['etoile',118,6],['page',104,9,3],['c',32,5],['c',84,5]],
+  drapeaux:[26,76],missions:[['Les bons accents','Place les 3 accents sur leurs socles','accents'],['Étoile secrète','Trouve l’étoile cachée','etoile']]
+},
+{
+  nom:'La Forteresse des Majuscules',quete:'Frappe les murs d’encre et déjoue les gardes',long:130,noir:false,tome:2,acte:2,theme:'forteresse',
+  ciel:['#2b2118','#080706'],sols:[[0,16],[20,36],[40,58],[62,84],[88,110],[114,130]],
+  p:[[16,9,4],[36,9,4],[58,9,4],[84,9,4],[110,9,4],[26,7,3],[50,7,3],[74,7,3],[98,7,3]],
+  murs:[[44,6,2,4,'tigre'],[92,6,2,4,'tigre']],pics:[[24,2],[66,2],[102,2]],scies:[[30,9,45],[70,9,55],[100,9,45]],chutes:[],feux:[42,76,116],
+  dards:[[52,6,1,2.2],[96,6,-1,2.0]],leviers:[[32,9,'f1'],[80,9,'f2']],portes:[[38,'f1',4],[86,'f2',4]],lanternes:[[10,9],[64,9],[118,9]],
+  ennemis:[[24,34],[50,58],[74,82],[104,112]],
+  objets:[['t',12,9],['t',48,9],['t',70,9],['t',104,9],['pollen',10,9],['pollen',64,9],['pollen',118,9],['coeur',54,6],['bouclier',90,9],['etoile',122,6],['page',68,6,4],['vitesse',26,7]],
+  drapeaux:[22,64,90],missions:[['Brise l’encre','Ouvre les 2 murs avec le Tigre','tigre'],['Étoile secrète','Trouve l’étoile cachée','etoile']]
+},
+{
+  nom:'Le Cabinet des Oublis',quete:'Réveille les accents et bats Le Correcteur',long:110,noir:true,tome:2,acte:2,theme:'repaire',
+  ciel:['#221630','#04030a'],sols:[[0,16],[20,40],[44,70],[74,110]],
+  p:[[16,9,4],[40,9,4],[70,9,4],[28,7,3],[56,7,3],[88,8,3]],
+  socles:[[32,7,'¨','c1'],[60,7,'´','c2']],portes:[[38,'c1',4],[68,'c2',4]],
+  pics:[[26,2],[54,2]],scies:[],chutes:[],feux:[],dards:[],leviers:[],lanternes:[[12,9],[46,9],[76,9]],
+  ennemis:[[24,36],[50,66]],
+  objets:[['accent',24,6,'¨'],['accent',52,6,'´'],['t',10,9],['t',48,9],['t',76,9],['t',96,9],['pollen',12,9],['pollen',46,9],['pollen',76,9],['coeur',58,6],['plume',84,9],['etoile',104,6]],
+  drapeaux:[22,76],boss:'correcteur',missions:[['Étoile secrète','Trouve l’étoile cachée','etoile'],['Luciole maîtresse','Allume les 3 lanternes','lanternes']]
+},
+{
+  nom:'La Tour du Tréma',quete:'Gravis la tour en brisant les murs d’encre',long:80,noir:true,tome:2,acte:3,theme:'forteresse',
+  ciel:['#1a1426','#030207'],sols:[[0,14],[18,32],[36,54],[58,80]],
+  p:[[14,9,3],[32,9,3],[54,9,3],[22,7,3],[26,5,3],[40,7,3],[44,5,3],[62,7,3],[66,5,3]],
+  murs:[[20,6,2,4,'tigre'],[42,4,2,4,'tigre'],[64,4,2,4,'tigre']],pics:[],scies:[],chutes:[28,50,68],feux:[24,46,70],dards:[],leviers:[],portes:[],
+  lanternes:[[8,9],[38,9],[60,9]],ennemis:[[20,30],[40,52],[62,76]],
+  objets:[['t',10,9],['t',40,9],['t',62,9],['pollen',8,9],['pollen',38,9],['pollen',60,9],['coeur',28,4],['plume',46,4],['etoile',70,4],['c',24,4],['c',66,4]],
+  drapeaux:[20,60],missions:[['Ascension','Brise les 3 murs d’encre','tigre'],['Étoile secrète','Trouve l’étoile cachée','etoile']]
+},
+{
+  nom:'Les Pages Volantes',quete:'Traverse les pages mouvantes sans perdre le fil',long:120,noir:false,tome:2,acte:3,theme:'bibliotheque',
+  ciel:['#30273a','#0a0710'],sols:[[0,14],[20,36],[42,64],[70,94],[100,120]],
+  p:[[14,9,3,1],[36,9,3,3],[64,9,3,1],[94,9,3,3],[26,7,3,1],[50,7,3,3],[78,7,3,1],[104,7,3,3]],
+  pics:[[46,2],[74,2],[110,2]],scies:[[28,9,40],[56,9,45],[84,9,50]],chutes:[],feux:[],dards:[[52,6,1,1.9],[102,6,-1,1.8]],leviers:[],portes:[],lanternes:[],
+  ennemis:[[24,34],[48,62],[76,92]],
+  objets:[['t',10,9],['t',46,6],['t',74,6],['t',108,9],['plume',30,6],['coeur',58,6],['vitesse',80,6],['etoile',116,6],['c',36,5],['c',86,5]],
+  drapeaux:[22,72],missions:[['Étoile secrète','Trouve l’étoile cachée','etoile'],['Sans faute','Termine avec au moins 70 % de vie','sansfaute']]
+},
+{
+  nom:'Le Cœur de l’Encre',quete:'Affronte l’Effaceur au cœur du Livre',long:105,noir:true,tome:2,acte:3,theme:'encre',
+  ciel:['#13111f','#010104'],sols:[[0,16],[20,40],[44,70],[74,105]],
+  p:[[16,9,4],[40,9,4],[70,9,4],[28,7,3],[56,7,3],[88,8,3]],
+  murs:[[50,6,2,4,'tigre'],[78,6,2,4,'tigre']],pics:[[26,2],[60,2]],scies:[],chutes:[],feux:[30,64],
+  dards:[[52,6,1,1.8,'e1'],[80,6,-1,1.8,'e2']],leviers:[[46,9,'e1'],[74,9,'e2']],portes:[[48,'e1',4],[76,'e2',4]],
+  lanternes:[[10,9],[44,9],[76,9]],ennemis:[[24,38],[52,68]],
+  objets:[['t',10,9],['t',46,9],['t',72,9],['t',96,9],['pollen',10,9],['pollen',44,9],['pollen',76,9],['coeur',56,6],['bouclier',86,9],['etoile',102,6]],
+  drapeaux:[22,76],boss:'effaceur',missions:[['Cœur d’encre','Vaincs l’Effaceur','boss'],['Étoile secrète','Trouve l’étoile cachée','etoile']]
+},
+{
+  nom:'La Dernière Ligne',quete:'Rends son nom à l’Effaceur',long:70,noir:false,tome:2,acte:3,theme:'encre',final:2,
+  ciel:['#1c182b','#06050c'],sols:[[0,24],[28,50],[54,70]],
+  p:[[24,9,4],[50,9,4],[36,7,3]],murs:[[38,6,2,4,'tigre']],pics:[],scies:[],chutes:[],feux:[],dards:[],leviers:[],portes:[],
+  lanternes:[[10,9],[58,9]],ennemis:[[30,46]],
+  objets:[['c',12,9],['c',44,9],['coeur',36,6]],drapeaux:[30],
+  missions:[['Écrire le nom','Atteins le mur final','boss']]
 }
 ];
 
-const SAUVE_CLE='anais-save-v2';
+const BOSS_CFG={
+  gomme:{w:64,h:70,pv:4,phrase:'🧽 La Gomme veut tout effacer !'},
+  tigre:{w:92,h:62,pv:6,phrase:'🐯 « anais... hé hé »'},
+  'gomme-censeure':{w:64,h:70,pv:5,phrase:'🧽 « Les points ne comptent pas ! »'},
+  correcteur:{w:64,h:70,pv:6,phrase:'✏️ « Tout est à l’envers ! »'},
+  effaceur:{w:80,h:84,pv:8,phrase:'🖋️ « Je t’ai déjà effacée... »'}
+};
+const SAUVE_CLE='anais-save-v3',SAUVE_ANCIENNE='anais-save-v2';
 let sau={
-  debloque:0,scores:[0,0,0,0],etoiles:[0,0,0,0],
+  debloque:0,scores:[],etoiles:[],pages:[],
   son:true,secousse:true,pad:-1,facile:false,sansPieges:false
 };
-try{ const o=JSON.parse(localStorage.getItem(SAUVE_CLE)||'null'); if(o&&typeof o==='object') sau={...sau,...o}; }catch(e){}
+try{
+  const o=JSON.parse(localStorage.getItem(SAUVE_CLE)||'null')||JSON.parse(localStorage.getItem(SAUVE_ANCIENNE)||'null');
+  if(o&&typeof o==='object') sau={...sau,...o};
+}catch(e){}
+sau.scores=Array.from({length:NIVEAUX.length},(_,i)=>Number(sau.scores?.[i])||0);
+sau.etoiles=Array.from({length:NIVEAUX.length},(_,i)=>Number(sau.etoiles?.[i])||0);
+sau.pages=Array.isArray(sau.pages)?sau.pages.filter(p=>Number.isInteger(p)&&p>=0&&p<5):[];
+sau.debloque=Math.min(NIVEAUX.length-1,Math.max(0,Number(sau.debloque)||0));
 const enregistrer=()=>{ try{ localStorage.setItem(SAUVE_CLE,JSON.stringify(sau)); }catch(e){} };
+try{ if(!localStorage.getItem(SAUVE_CLE)) enregistrer(); }catch(e){}
 muet=!sau.son;
 
 let ecran='intro',niv=0,L=null,P=null,cam=0,temps=0,score=0,parts=[],textes=[],flashes=[],secousse=0,gel=0,menuFinale=false;
-const K={g:false,d:false,s:false,l:false,dash:false};
-let sautNeuf=false,lumNeuf=false,dashNeuf=false,der=0,hudT=0,combo=0,comboT=0;
+const K={g:false,d:false,s:false,l:false,dash:false,tigre:false};
+let sautNeuf=false,lumNeuf=false,dashNeuf=false,tigreNeuf=false,der=0,hudT=0,combo=0,comboT=0;
 
 function charger(i,cpX){
   niv=i;
@@ -147,7 +258,10 @@ function charger(i,cpX){
     plats:d.p.map(([x,y,w,g=0])=>({x:x*T,y:y*T,w:w*T,h:14,g,x0:x*T,y0:y*T,t:0,dx:0,dy:0,secoué:0})),
     sols:d.sols.map(([a,b])=>({x:a*T,y:SOL,w:(b-a)*T,h:160})),
     ennemis:d.ennemis.map(([a,b])=>({x:a*T,y:SOL-22,a:a*T,b:b*T,v:45+niv*15,mort:false,phase:hasard(a)*7,mot:['anais','Anais','anaiss','annais','ANAIS'][a%5]})),
-    objets:d.objets.map(([k,x,y])=>({k,x:x*T+16,y:y*T+8,pris:false,phase:hasard(x*3+y)*7})),
+    objets:d.objets.map(([k,x,y,arg])=>({k,x:x*T+16,y:y*T+8,arg,pris:false,phase:hasard(x*3+y)*7})),
+    murs:(d.murs||[]).map(([x,y,w,h,cle])=>({x:x*T,y:y*T,w:w*T,h:h*T,cle,brise:false})),
+    socles:(d.socles||[]).map(([x,y,acc,cle])=>({x:x*T,y:y*T,w:T,h:T,acc,cle,actif:false})),
+    accents:[],pagesPris:0,tigreJauge:10,tigreT:0,
     chutes:d.chutes.map(x=>({x:x*T,y:30,v:0,etat:0,t:0})),
     dards:d.dards.map(([x,y,dir,per,cle])=>({x:x*T,y:y*T+16,dir,per,cle,t:hasard(x)*per,bal:[]})),
     chocs:[],leviers:d.leviers.map(([x,y,cle])=>({x:x*T+16,y:y*T+16,cle,actif:false})),
@@ -158,8 +272,11 @@ function charger(i,cpX){
     etoilePris:false,degats:0,leviersActifs:0,lanternesAllumees:0,
     boss:null,proj:[],ferme:false,finT:0,gagne:false
   };
-  if(d.boss) L.boss={k:d.boss,x:(d.long-5)*T,y:SOL-(d.boss==='tigre'?62:70),w:d.boss==='tigre'?92:64,h:d.boss==='tigre'?62:70,
-    pv:d.boss==='tigre'?6:4,max:d.boss==='tigre'?6:4,vx:0,vy:0,t:2,etat:'attente',blesse:0,actif:false,mort:false,phrase:''};
+  if(d.boss){
+    const cfg=BOSS_CFG[d.boss]||BOSS_CFG.gomme;
+    L.boss={k:d.boss,x:(d.long-5)*T,y:SOL-cfg.h,w:cfg.w,h:cfg.h,
+      pv:cfg.pv,max:cfg.pv,vx:0,vy:0,t:2,etat:'attente',blesse:0,actif:false,mort:false,phrase:'',phase:1};
+  }
   P={x:40,y:SOL-40,w:18,h:38,vx:0,vy:0,sol:null,dir:1,pv:sau.facile?130:100,pvmax:sau.facile?130:100,
     inv:0,plume:0,bouclier:false,encre:0,inverse:0,vitesse:0,aimant:0,lum:10,allume:false,
     double:false,coyote:0,tampon:0,dash:0,dashCD:0,images:[],pas:0,atterri:0};
@@ -167,6 +284,7 @@ function charger(i,cpX){
   else { P.sur=40; cam=0; }
   parts=[]; textes=[]; flashes=[]; combo=0; comboT=0;
   majHud(true);
+  if(d.tome===2&&i===4) setTimeout(()=>{ if(ecran==='jeu'&&niv===i) toast('🐯 Touche T pour invoquer le Tigre Blanc !'); },900);
 }
 
 function dire(t,x=P.x,y=P.y-22){ textes.push({t,x,y,v:1.8}); }
@@ -190,6 +308,32 @@ function blesser(q,recul){
 
 function maj(dt){
   const d=L.d;
+  if(tigreNeuf){
+    tigreNeuf=false;
+    if(L.tigreT<=0&&L.tigreJauge>=3){
+      L.tigreT=2.5; L.tigreJauge=Math.max(0,L.tigreJauge-3);
+      eclat(P.x+9,P.y+19,'#f3e5c4',28,1.2); bip(280,.3,'sawtooth',.07,620); secouer(.2);
+      toast('🐯 Tigre Blanc invoqué !','bonus'); dire('Je suis là, Anaïs !',P.x-20,P.y-26);
+    } else { dire('Le Tigre reprend son souffle...'); toast('🐯 Tigre en attente','malus'); }
+  }
+  if(L.tigreT>0){
+    L.tigreT-=dt;
+    L.tigreJauge=Math.min(10,L.tigreJauge+dt*.9);
+    L.murs.forEach(m=>{
+      if(m.brise||!touche(P,m.x-80,m.y-20,m.w+160,m.h+40)) return;
+      m.brise=true; eclat(m.x+m.w/2,m.y+m.h/2,'#c9a8e8',30,1.2); ajouteScore(250);
+      toast('💥 Mur d’encre brisé !','bonus'); secouer(.25); bip(140,.25,'sawtooth',.07,70);
+    });
+    L.ennemis.forEach(e=>{
+      if(e.mort||Math.abs(e.x+22-(P.x-P.dir*30))>95||Math.abs(e.y-P.y)>75) return;
+      e.mort=true; ajouteScore(150); eclat(e.x+22,e.y,J,18); point('EFFACÉ !',e.x,e.y-8);
+    });
+    L.proj=L.proj.filter(q=>!(Math.abs(q.x-(P.x-P.dir*30))<65&&Math.abs(q.y-(P.y+19))<65));
+    if(L.boss&&L.boss.actif&&!L.boss.mort&&L.boss.etat!=='sonne'&&Math.abs(L.boss.x-(P.x-P.dir*30))<95){
+      L.boss.etat='sonne'; L.boss.t=1.4; L.boss.vx=0; secouer(.3);
+      toast('💥 Le Tigre sonne le gardien !','bonus');
+    }
+  } else L.tigreJauge=Math.min(10,L.tigreJauge+dt*.55);
   L.plats.forEach(p=>{
     const ax=p.x,ay=p.y;
     if(p.g===1) p.x=p.x0+Math.sin(temps*(1.2+niv*.15))*56;
@@ -246,6 +390,12 @@ function maj(dt){
       P.vx=0;
     }
   });
+  L.murs.forEach(m=>{
+    if(m.brise||!touche(P,m.x,m.y,m.w,m.h)) return;
+    P.x=P.x+P.w/2<m.x+m.w/2?m.x-P.w:m.x+m.w;
+    P.vx=0;
+    if(!textes.length) dire('Un mur d’encre… Invoque le Tigre !',P.x,P.y-24);
+  });
   if(Math.abs(P.x-avant)>1&&P.sol&&P.dash<=0&&Math.random()<.3) poussiere(P.x+9,P.y+P.h,1);
 
   const pied=P.y+P.h; P.y+=P.vy*dt; P.sol=null;
@@ -301,6 +451,17 @@ function maj(dt){
       secouer(.15);
     }
   });
+  L.socles.forEach(s=>{
+    if(s.actif||!touche(P,s.x-4,s.y-6,s.w+8,s.h+16)) return;
+    const i=L.accents.indexOf(s.acc);
+    if(i>=0){
+      L.accents.splice(i,1); s.actif=true;
+      L.portes.forEach(o=>{ if(o.cle===s.cle) o.actif=true; });
+      eclat(s.x+16,s.y+8,'#a6e9db',24); bip(560,.3,'sine',.06,1120);
+      toast('✧ Accent '+(s.acc==='¨'?'tréma':s.acc==='´'?'aigu':'circonflexe')+' placé !','bonus');
+      secouer(.15);
+    } else if(!textes.length) dire('Il manque l’accent '+s.acc+' !',s.x,s.y-12);
+  });
 
   d.pics.forEach(([x,w])=>{ if(touche(P,x*T+3,SOL-13,w*T-6,13)) blesser(18,true); });
   d.scies.forEach(([x,y,a],i)=>{
@@ -349,7 +510,7 @@ function maj(dt){
   L.objets.forEach(o=>{
     if(o.pris) return;
     let ox=o.x,oy=o.y+Math.sin(temps*3+o.phase)*4;
-    if((o.k==='t'||o.k==='c'||o.k==='etoile')&&P.aimant>0){
+    if((o.k==='t'||o.k==='c'||o.k==='etoile'||o.k==='accent'||o.k==='page')&&P.aimant>0){
       const dd=Math.hypot(P.x+9-ox,P.y+19-oy);
       if(dd<160){ ox+=(P.x+9-ox)*.12; oy+=(P.y+19-oy)*.12; }
     }
@@ -369,6 +530,13 @@ function maj(dt){
       else if(o.k==='encre'){ P.encre=6; toast('⚫ Malus : tache d’encre','malus'); }
       else if(o.k==='inverse'){ P.inverse=5; toast('🌀 Malus : tout est inversé','malus'); }
       else if(o.k==='piege'){ P.pv=Math.max(1,P.pv-15); secouer(.3); toast('🎁 Faux cadeau, inconscient !','malus'); }
+      else if(o.k==='accent'){ L.accents.push(o.arg||'¨'); ajouteScore(150); dire('Accent '+o.arg+' ramassé',ox,oy-8); toast('¨ Accent '+o.arg+' trouvé','bonus'); }
+      else if(o.k==='page'){
+        if(!sau.pages.includes(o.arg)){ sau.pages.push(o.arg); enregistrer(); }
+        L.pagesPris++; ajouteScore(400);
+        toast('📖 Carnet '+['I','II','III','IV','V'][o.arg||0]+' retrouvé !','bonus');
+        dire('Carnet trouvé !',ox,oy-10);
+      }
     }
   });
   L.drapeaux.forEach(f=>{
@@ -400,7 +568,7 @@ function majBoss(dt){
     if(P.x>g+60){
       if(L.trema<L.total){ P.x=g+60; if(!textes.length) dire('Il manque des trémas !'); return; }
       b.actif=true; L.ferme=true; secouer(.35);
-      toast(b.k==='tigre'?'🐯 « anais... hé hé »':'🧽 La Gomme veut tout effacer !','malus');
+      toast(BOSS_CFG[b.k]?.phrase||'🧽 La Gomme veut tout effacer !','malus');
       bip(90,.8,'sawtooth',.12,50);
     }
     return;
@@ -419,7 +587,8 @@ function majBoss(dt){
     }
   } else if(b.etat==='tir'){
     if(b.t<=0){
-      for(let i=0;i<(rage?3:2);i++) L.proj.push({x:b.x+b.w/2,y:b.y+20,vx:vers*(150+i*55),vy:-220-i*60,m:b.k==='tigre'?'anais':'▰'});
+       const mot=b.k==='tigre'?'anais':b.k==='correcteur'?'✕':b.k==='effaceur'?(b.phase===2?'—':'¨'):b.k==='gomme-censeure'?'·':'▰';
+       for(let i=0;i<(rage?3:2);i++) L.proj.push({x:b.x+b.w/2,y:b.y+20,vx:vers*(150+i*55),vy:-220-i*60,m:mot});
       b.etat='attente'; b.t=rage?.9:1.4; bip(250,.2,'square',.06,120);
     }
   } else if(b.etat==='prepare'){
@@ -443,7 +612,10 @@ function majBoss(dt){
   L.proj.forEach(q=>{
     q.x+=q.vx*dt;
     if(!q.onde){ q.vy+=500*dt; q.y+=q.vy*dt; }
-    if(touche(P,q.x-12,q.y-8,24,16)){ blesser(14,true); q.fini=true; }
+    if(touche(P,q.x-12,q.y-8,24,16)){
+      blesser(14,true); q.fini=true;
+      if(b.k==='correcteur'&&P.inv>0) P.inverse=Math.max(P.inverse,2.5);
+    }
   });
   L.proj=L.proj.filter(q=>!q.fini&&q.y<SOL+10&&q.x>g-20&&q.x<dr+20);
   if(touche(P,b.x+6,b.y+4,b.w-12,b.h-4)){
@@ -456,11 +628,21 @@ function majBoss(dt){
         if(b.pv<=0){
           b.mort=true; L.proj=[]; L.gagne=true; ajouteScore(2000);
           eclat(b.x+b.w/2,b.y+20,'#fff',70,1.6); secouer(.5);
-          toast('✨ Corrigé !','bonus');
+          toast(b.k==='effaceur'?'🖋️ « Mon nom… »':'✨ Corrigé !','bonus');
           setTimeout(()=>{ if(ecran==='jeu') gagne(); },1200);
-        } else { b.etat='attente'; b.t=.85; }
+        } else {
+          if(b.k==='effaceur'&&b.phase===1&&b.pv<=b.max/2){
+            b.phase=2; b.t=.6; secouer(.4); eclat(b.x+b.w/2,b.y+30,'#a77de0',44,1.4);
+            toast('🖋️ « INCONNU… » L’Effaceur perd son nom !','malus');
+          }
+          if(b.k==='correcteur') P.inverse=Math.max(P.inverse,2.5);
+          b.etat='attente'; b.t=.85;
+        }
       }
-    } else if(b.etat!=='sonne'&&b.blesse<=0) blesser(20,true);
+    } else if(b.etat!=='sonne'&&b.blesse<=0){
+      blesser(20,true);
+      if(b.k==='correcteur'&&P.inv>0) P.inverse=Math.max(P.inverse,2.5);
+    }
   }
 }
 
@@ -488,6 +670,7 @@ function dessinJeu(){
     L.objets.forEach(o=>{ if(!o.pris&&(o.k==='t'||o.k==='pollen'||o.k==='etoile')) trou(o.x-cam,o.y,36); });
     L.drapeaux.forEach(f=>{ if(f.pris) trou(f.x-cam+10,SOL-40,72); });
     if(L.ferme&&L.boss) trou(L.boss.x-cam+L.boss.w/2,L.boss.y+30,130+Math.sin(temps*2)*25);
+    if(L.tigreT>0) trou(P.x-cam+9-P.dir*30,P.y+19,145+Math.sin(temps*4)*10);
     X.setTransform(1,0,0,1,0,0);
     X.drawImage(nuit,0,0);
     X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
@@ -513,10 +696,12 @@ function majHud(force){
   $('txt-lum').textContent=(P.allume?'✦ ':'')+P.lum.toFixed(1)+'s';
   $('score-val').textContent=String(score);
   $('dash-pip').classList.toggle('pret',P.dashCD<=0);
+  const tp=$('tigre-pip');
+  if(tp){ tp.classList.toggle('pret',L.tigreT<=0&&L.tigreJauge>=3); tp.classList.toggle('actif',L.tigreT>0); }
   const pips=$('trema-pips');
   if(pips.childElementCount!==L.total) pips.innerHTML='<i></i>'.repeat(L.total);
   [...pips.children].forEach((el,i)=>el.classList.toggle('pris',i<L.trema));
-  const q=L.d.quete+(L.d.noir?' · lanternes '+L.lanternesAllumees+'/'+L.lanternes.length:'');
+  const q=L.d.quete+(L.d.noir?' · lanternes '+L.lanternesAllumees+'/'+L.lanternes.length:'')+(L.d.tome===2?' · Tome II':'');
   if($('quete-texte').textContent!==q) $('quete-texte').textContent=q;
   const eff=[];
   if(P.plume>0) eff.push('🪶 '+Math.ceil(P.plume));
@@ -530,24 +715,52 @@ function majHud(force){
   const bb=$('barre-boss');
   if(L.boss&&L.boss.actif&&!L.boss.mort){
     bb.hidden=false;
-    $('boss-nom').textContent=L.boss.k==='tigre'?'TIGRE BLANC':'LA GOMME';
+    $('boss-nom').textContent={gomme:'LA GOMME',tigre:'TIGRE BLANC','gomme-censeure':'LA GOMME-CENSEURE',correcteur:'LE CORRECTEUR',effaceur:L.boss.phase===2?'INCONNU':'L’EFFACEUR'}[L.boss.k]||'LA GOMME';
     $('boss-remplissage').style.width=(L.boss.pv/L.boss.max*100)+'%';
   } else bb.hidden=true;
 }
 
+const CARNETS=[
+  'Ce matin, un corbeau d’encre a laissé une page pliée. Le Tigre n’a pas agi seul : quelqu’un lui a soufflé « écris anais, en minuscule ».',
+  'Tous les points des ï ont été rayés du registre. La Gomme-Censeure gardait les pages… mais elle ne faisait qu’obéir.',
+  'A-N-A-Ï-S. Cinq lettres pour rouvrir le chemin. Le message gravé dans l’égout n’était pas une menace : c’était un appel au secours.',
+  'L’Effaceur était l’ancien gardien du Livre des Noms. Il a commencé par effacer les siens, un à un, jusqu’à ne plus savoir qui il était.',
+  'Un nom volé ne disparaît pas. Il attend que quelqu’un d’autre le prononce. Même INCONNU mérite d’être appelé.'
+];
+let ongletJ='quetes';
+function missionProgres(cle){
+  let v=0,tot=1;
+  if(cle==='etoile') v=L.etoilePris?1:0;
+  else if(cle==='sansfaute') v=P.pv/P.pvmax>=.7?1:0;
+  else if(cle==='lanternes'){ v=L.lanternesAllumees; tot=L.lanternes.length||1; }
+  else if(cle==='leviers'){ v=L.leviersActifs; tot=L.leviers.length||1; }
+  else if(cle==='pages') v=L.pagesPris;
+  else if(cle==='accents'){ v=L.socles.filter(s=>s.actif).length; tot=L.socles.length||1; }
+  else if(cle==='tigre'){ v=L.murs.filter(m=>m.brise).length; tot=L.murs.length||1; }
+  else if(cle==='boss') v=L.boss&&L.boss.mort?1:0;
+  return Math.min(1,v/tot);
+}
 function journal(){
   const c=$('journal-contenu');
+  document.querySelectorAll('#onglets-journal button').forEach(b=>b.classList.toggle('actif',b.dataset.onglet===ongletJ));
+  if(ongletJ==='carnets'){
+    c.innerHTML=CARNETS.map((t,i)=>sau.pages.includes(i)
+      ?`<div class="qbloc fait"><h3>Carnet ${['I','II','III','IV','V'][i]}</h3><p>${t}</p></div>`
+      :`<div class="qbloc"><h3>Carnet ${['I','II','III','IV','V'][i]}</h3><p>… page encore égarée dans le Tome II …</p></div>`).join('');
+    return;
+  }
   const d=L.d;
   const items=[['Objectif principal',d.quete,L.total?L.trema/L.total:(L.boss&&L.boss.mort?1:0)]];
-  d.missions.forEach(([t,desc,cle])=>{
-    let v=0,tot=1;
-    if(cle==='etoile'){ v=L.etoilePris?1:0; }
-    else if(cle==='sansfaute'){ v=P.pv/P.pvmax>=.7?1:0; }
-    else if(cle==='lanternes'){ v=L.lanternesAllumees; tot=L.lanternes.length; }
-    else if(cle==='leviers'){ v=L.leviersActifs; tot=L.leviers.length; }
-    items.push([t,desc,Math.min(1,v/tot)]);
-  });
+  d.missions.forEach(([t,desc,cle])=>items.push([t,desc,missionProgres(cle)]));
   c.innerHTML=items.map(([t,desc,pr])=>`<div class="qbloc ${pr>=1?'fait':''}"><h3>${t}</h3><p>${desc}</p><div class="prog"><i style="width:${Math.round(pr*100)}%"></i></div></div>`).join('');
+}
+document.querySelectorAll('#onglets-journal button').forEach(b=>{
+  b.onclick=()=>{ ongletJ=b.dataset.onglet; journal(); };
+});
+let journalRetour='jeu';
+function ouvrirJournal(depuisMenu=false){
+  journalRetour=depuisMenu?'titre':'jeu';
+  journal(); $('journal').hidden=false; $('menu').hidden=true; ecran='journal';
 }
 
 const INTRO=[
@@ -564,6 +777,25 @@ const FIN=[
   {t:'Cette fois, il s’applique. Majuscule. Et deux points bien au-dessus du ï.',f:'corrige',d:3.8},
   {t:'ANAÏS. Et que personne ne l’oublie jamais.',f:'victoire',d:4.2}
 ];
+const SUITE_INTRO=[
+  {t:'« ANAÏS… » Le Tigre s’incline, mais un corbeau d’encre fond sur le mur.',f:'suite',d:3.4},
+  {t:'« Trop tard, petit. Toutes les lettres du Livre m’appartiennent désormais. »',f:'corbeau',d:3.6},
+  {t:'« Le Tigre n’était que ma craie… » avoue-t-il. « Il m’a forcé à écrire anais pour t’éloigner. »',f:'pacte',d:4},
+  {t:'Anaïs lui tend la main. « Alors viens avec moi. On va rendre son nom à ton maître. »',f:'appel',d:3.8}
+];
+const FIN_ACTE1=[
+  {t:'La Gomme-Censeure se dissout en points oubliés. Un couloir d’encre s’ouvre.',f:'fin-acte1',d:3.4},
+  {t:'« Continue, Anaïs… » murmure le Tigre. « Le vrai coupable t’attend sous la ville. »',f:'appel',d:3.4}
+];
+const FIN_ACTE2=[
+  {t:'Le Correcteur tombe, son crayon rouge brisé. La vérité apparaît en filigrane.',f:'fin-acte2',d:3.6},
+  {t:'L’Effaceur fut le gardien du Livre… avant d’effacer son propre nom.',f:'corbeau',d:3.8}
+];
+const FIN_TOME2=[
+  {t:'Anaïs trace une dernière ligne. « INCONNU… c’est ton nom maintenant. »',f:'nom',d:4},
+  {t:'L’Effaceur s’apaise. Le Tigre Blanc pose sa tête contre la sienne.',f:'noel',d:3.8},
+  {t:'Mais dans le Livre, une page vierge se tourne toute seule… Tome III — Les Mots Volés.',f:'cliffhanger',d:4.4}
+];
 let scenes=[],sc=0,scT=0,apres=null;
 function cine(liste,suite){
   scenes=liste; sc=0; scT=0; apres=suite; ecran='cine'; cam=0;
@@ -575,7 +807,7 @@ function cine(liste,suite){
 }
 function finCine(){ if(!apres) return; const f=apres; apres=null; $('cine').hidden=true; f(); }
 function avancerCine(){ if(scT<1) return; if(++sc>=scenes.length) finCine(); else { scT=0; bip(440,.09,'triangle',.04); } }
-function murCine(n,haut){
+function murCine(n,haut,mot){
   const x=VW/2;
   const echelle=Math.min(1,(VW-32)/330),w=330*echelle,h=124*echelle;
   boite(x-w/2,58*echelle,w,h,'#151923'); boite(x-w/2+7*echelle,65*echelle,w-14*echelle,h-14*echelle,'#0b0d13');
@@ -586,10 +818,10 @@ function murCine(n,haut){
     X.beginPath(); X.moveTo(cx,cy+12*echelle); X.lineTo(cx,cy); X.lineTo(cx-side*10*echelle,cy); X.stroke();
     X.beginPath(); X.moveTo(cx,177*echelle); X.lineTo(cx,187*echelle); X.lineTo(cx-side*10*echelle,187*echelle); X.stroke();
   }
-  const mot=haut?'ANAIS':'anais';
-  ecrit(mot.slice(0,n),x,142*echelle,58*echelle,'#e8e4dc');
+  const texte=mot||(haut?'ANAIS':'anais');
+  ecrit(texte.slice(0,n),x,142*echelle,58*echelle,'#e8e4dc');
   if(haut){
-    const l=X.measureText(mot).width;
+    const l=X.measureText(texte).width;
     const ix=x-l/2+X.measureText('ANA').width+X.measureText('I').width/2;
     const k=Math.min(1,Math.max(0,scT-1)),yy=(10+92*k)*echelle;
     halo(ix,yy,22*echelle,'#a6ddec88'); rond(ix-7*echelle,yy,5*echelle,'#eaf7f5'); rond(ix+7*echelle,yy,5*echelle,'#eaf7f5');
@@ -618,6 +850,34 @@ function dessinCine(){
   if(s.f==='victoire'){
     for(let i=0;i<60;i++){ const a=i*.63,r=(temps*60+i*23)%180; rond(x+Math.cos(a)*r*1.5,120+Math.sin(a)*r,2.5,i%2?J:'#fff'); }
     ecrit('ANAÏS',x,140,Math.min(74,VW*.32),'#e8e4dc');
+  }
+  if(s.f==='suite') murCine(5,true);
+  if(s.f==='corbeau'){
+    halo(x+Math.min(90,VW*.22),98,42,'#c9a8e866');
+    ecrit('✒',x+Math.min(90,VW*.22)+Math.sin(temps*3)*6,102,34,'#d9c3f0');
+    for(let i=0;i<12;i++) rond(x+35+i*9,SOL-120-(i*17+temps*30)%120,2,'#c9a8e8');
+  }
+  if(s.f==='pacte'){
+    boite(x-46,SOL-132,92,132,'#07050baa');
+    ecrit('EFFACEUR',x,SOL-148,Math.min(16,VW*.07),'#d9c3f0');
+    ecrit('« anais »',x-80,SOL-60,Math.min(14,VW*.06),'#e8e4dc');
+  }
+  if(s.f==='appel') ecrit('ENSEMBLE',x,110,Math.min(28,VW*.11),'#f3e5c4');
+  if(s.f==='fin-acte1') ecrit('· · ·',x,142,Math.min(58,VW*.24),'#d9c3f0');
+  if(s.f==='fin-acte2') ecrit('INCONNU',x,124,Math.min(38,VW*.16),'#d9c3f0');
+  if(s.f==='effaceur') ecrit('L’EFFACEUR',x,110,Math.min(26,VW*.1),'#d9c3f0');
+  if(s.f==='nom'){
+    ecrit('INCONNU',x,140,Math.min(52,VW*.22),'#e8e4dc');
+    const k=Math.min(1,Math.max(0,scT-1));
+    halo(x,88+50*k,26,'#c9a8e888'); rond(x-8,88+50*k,5,'#eaf7f5'); rond(x+8,88+50*k,5,'#eaf7f5');
+  }
+  if(s.f==='noel'){
+    for(let i=0;i<55;i++){ const a=i*.63,r=(temps*55+i*23)%175; rond(x+Math.cos(a)*r*1.5,120+Math.sin(a)*r,2.5,i%2?J:'#fff'); }
+    ecrit('ANAÏS',x,138,Math.min(66,VW*.29),'#e8e4dc');
+  }
+  if(s.f==='cliffhanger'){
+    ecrit('Tome III',x,112,Math.min(34,VW*.14),'#d9c3f0');
+    ecrit('Les Mots Volés',x,156,Math.min(24,VW*.1),'#e8e4dc');
   }
   $('texte-cine').textContent=s.t.slice(0,Math.floor(scT*42));
   const pts=$('points-cine').children;
@@ -658,19 +918,21 @@ function interfaceJeu(){
   $('pad').hidden=!(tactile||sau.pad===1);
   ecran='jeu';
 }
-function toucheClavierReset(){ K.g=K.d=K.s=K.l=K.dash=false; }
+function toucheClavierReset(){ K.g=K.d=K.s=K.l=K.dash=K.tigre=false; }
 function titre(){
   $('cadre').hidden=false;
   const bts=[['▶ Nouvelle aventure',()=>{ score=0; cine(INTRO,()=>presenter(0)); }]];
   if(sau.debloque>0) bts.push(['Continuer · Niveau '+(sau.debloque+1),()=>presenter(sau.debloque),'s']);
+  if(sau.debloque>=4) bts.push(['▶ Rejouer le Tome II',()=>cine(SUITE_INTRO,()=>presenter(4)),'s']);
+  if(sau.pages.length) bts.push(['📖 Carnets ('+sau.pages.length+'/5)',()=>{ ongletJ='carnets'; ouvrirJournal(true); },'s']);
   bts.push(['◌ Revoir l’intro',()=>cine(INTRO,titre),'s']);
   bts.push(['⌖ Choisir un niveau',choixNiveaux,'s']);
   bts.push(['? Comment jouer',aide,'s']);
   bts.push(['⚙ Réglages',reglages,'s']);
-  menu('<h1>Anaïs<br>et le Tigre Blanc</h1><p>Il a écrit ton prénom en minuscule, sans tréma.<br>Attrape-le, récupère les éclats et fais-le corriger.</p><p class="credits">Illustrations 2D originales · aventure pensée pour le mobile</p>',bts);
+  menu('<h1>Anaïs<br>et le Tigre Blanc</h1><p>Il a écrit ton prénom en minuscule, sans tréma.<br>Mais le vrai coupable rôde dans le Livre des Noms…</p><p class="credits">Tome I & Tome II · Illustrations 2D originales · pensé pour le mobile</p>',bts);
 }
 function aide(){
-  menu('<h2>Comment jouer</h2><div class="basique"><div><b>◀ ▶ / A D</b><br>Courir et se faufiler</div><div><b>⤒ / Espace / W</b><br>Sauter (maintenir = plus haut)</div><div><b>💡 / L / E</b><br>Luciole : 10 s max, puis recharge</div><div><b>⚡ / Maj / K</b><br>Élan rapide pour franchir les pièges</div><div><b>Sauter sur les ennemis</b><br>Écrase les « inconscients » et les boss</div><div><b>🏮 & 🔓</b><br>Allume les lanternes et active les leviers</div></div><p class="sous">Le papillon montre le prochain objectif. Les étoiles secrètes et les missions rapportent des bonus. Clavier : Échap pour la pause.</p>',[['Retour',titre,'s']]);
+  menu('<h2>Comment jouer</h2><div class="basique"><div><b>◀ ▶ / A D</b><br>Courir et se faufiler</div><div><b>⤒ / Espace / W</b><br>Sauter (maintenir = plus haut)</div><div><b>💡 / L / E</b><br>Luciole : 10 s max, puis recharge</div><div><b>⚡ / Maj / K</b><br>Élan rapide pour franchir les pièges</div><div><b>Sauter sur les ennemis</b><br>Écrase les « inconscients » et les boss</div><div><b>🏮 & 🔓</b><br>Allume les lanternes et active les leviers</div><div><b>🐯 / T</b><br>Invoque le Tigre Blanc : brise les murs d’encre et repousse les gardes</div><div><b>¨ ´ ˆ & 📖</b><br>Ramasse les accents, pose-les sur les socles et retrouve les 5 carnets</div></div><p class="sous">Le papillon montre le prochain objectif. Les étoiles secrètes et les missions rapportent des bonus. Clavier : Échap pour la pause.</p>',[['Retour',titre,'s']]);
 }
 function reglages(){
   const bts=[
@@ -685,12 +947,17 @@ function reglages(){
 }
 function choixNiveaux(){
   const c=(sau.scores||[]).reduce((a,b)=>a+b,0);
-  let html='<h2>Les quatre chapitres</h2><div class="grille-niveaux">';
-  NIVEAUX.forEach((d,i)=>{
-    const ok=i<=sau.debloque;
-    html+=`<div class="niveau-carte"><span class="num">${ok?i+1:'🔒'}</span><div class="infos"><b>${d.nom}</b><small>${ok?d.quete:'Termine le niveau précédent'}</small></div><span class="etoiles">${'★'.repeat(sau.etoiles[i]||0)}${'☆'.repeat(3-(sau.etoiles[i]||0))}</span></div>`;
+  let html='<h2>Les quatorze chapitres</h2>';
+  [[1,'Tome I · Le Tigre Blanc'],[2,'Tome II · L’Effaceur des Noms']].forEach(([tome,titreTome])=>{
+    html+=`<h3 class="sous" style="margin:10px 0 6px">${titreTome}</h3><div class="grille-niveaux">`;
+    NIVEAUX.forEach((d,i)=>{
+      if((d.tome||1)!==tome) return;
+      const ok=i<=sau.debloque;
+      html+=`<div class="niveau-carte"><span class="num">${ok?i+1:'🔒'}</span><div class="infos"><b>${d.nom}</b><small>${ok?d.quete:'Termine le niveau précédent'}</small></div><span class="etoiles">${'★'.repeat(sau.etoiles[i]||0)}${'☆'.repeat(3-(sau.etoiles[i]||0))}</span></div>`;
+    });
+    html+='</div>';
   });
-  html+=`</div><p class="sous">Score total : ★ ${c}</p>`;
+  html+=`<p class="sous">Score total : ★ ${c} · Carnets : ${sau.pages.length}/5</p>`;
   const c2=$('contenu-menu'); c2.innerHTML=html;
   const g=document.createElement('div'); g.className='boutons';
   NIVEAUX.forEach((d,i)=>{
@@ -707,30 +974,34 @@ function choixNiveaux(){
 function presenter(i){
   charger(i);
   const d=NIVEAUX[i];
-  menu(`<p class="sous">Chapitre ${i+1} sur ${NIVEAUX.length}</p><h1>${d.nom}</h1><p>🎯 ${d.quete}</p>${d.noir?'<p class="sous">🌑 Salles sombres : la luciole n’éclaire pas plus de 10 secondes. Allume les lanternes.</p>':''}<p class="sous">Missions bonus : ${d.missions.map(m=>m[0]).join(' · ')}</p>`,[['C’est parti !',interfaceJeu],['Retour',titre,'s']]);
+  const tome=d.tome||1;
+  menu(`<p class="sous">Chapitre ${i+1} sur ${NIVEAUX.length} · ${tome===2?'Tome II · Acte '+d.acte:'Tome I'}</p><h1>${d.nom}</h1><p>🎯 ${d.quete}</p>${d.noir?'<p class="sous">🌑 Salles sombres : la luciole n’éclaire pas plus de 10 secondes. Allume les lanternes, ou invoque le Tigre.</p>':''}<p class="sous">Missions bonus : ${d.missions.map(m=>m[0]).join(' · ')}</p>`,[['C’est parti !',interfaceJeu],['Retour',titre,'s']]);
 }
 function pause(){
   if(ecran!=='jeu') return;
   toucheClavierReset();
   menu('<h2>Pause</h2><p class="sous">'+NIVEAUX[niv].nom+'</p>',[
     ['Reprendre',interfaceJeu],
-    ['🐯 Cheat : aller au boss Tigre Blanc (niveau 4)',cheatBossTigre,'s'],
-    ['📜 Journal des quêtes',()=>{ journal(); $('journal').hidden=false; $('menu').hidden=true; ecran='journal'; },'s'],
+    ['🐯 Cheat : boss Tigre Blanc (niveau 4)',cheatBossTigre,'s'],
+    ['🧽 Cheat : boss Gomme-Censeure (niveau 6)',()=>cheatBoss('gomme-censeure'),'s'],
+    ['✏️ Cheat : boss Correcteur (niveau 10)',()=>cheatBoss('correcteur'),'s'],
+    ['🖋️ Cheat : boss Effaceur (niveau 13)',cheatBossEffaceur,'s'],
+    ['📜 Journal des quêtes',()=>ouvrirJournal(false),'s'],
     ['Recommencer le niveau',()=>presenter(niv),'s'],
     ['Choisir un niveau',choixNiveaux,'s'],
     ['Menu principal',titre,'s']
   ]);
 }
-function cheatBossTigre(){
-  const niveau=NIVEAUX.findIndex(d=>d.boss==='tigre');
-  if(niveau<0) throw new Error('Le niveau du Tigre Blanc est introuvable.');
+function cheatBoss(k){
+  const niveau=NIVEAUX.findIndex(d=>d.boss===k);
+  if(niveau<0) throw new Error('Boss introuvable : '+k);
   charger(niveau);
   const b=L.boss,porte=(L.d.long-15)*T;
   L.trema=L.total;
   L.ferme=true;
   b.actif=true;
   b.t=1.5;
-  P.x=P.sur=porte+130;
+  P.x=P.sur=porte+(k==='tigre'?130:100);
   P.y=SOL-P.h;
   P.vx=P.vy=0;
   P.sol=true;
@@ -743,14 +1014,18 @@ function cheatBossTigre(){
   majHud(true);
   interfaceJeu();
 }
+const cheatBossTigre=()=>cheatBoss('tigre');
+const cheatBossEffaceur=()=>cheatBoss('effaceur');
 function perdu(){
   ecran='perdu'; P.pv=0; bip(300,.8,'sawtooth',.1,50); secouer(.4);
   menu('<h2>Perdu !</h2><p>Le Tigre rigole : « anais, anais... »</p>',[
     ['Reprendre au dernier drapeau',()=>{
       if(L.boss&&L.boss.actif){
-        const t=L.trema,o=L.objets,f=L.drapeaux,la=L.lanternes,le=L.leviers,cp=P.cp,es=L.etoilePris;
+        const t=L.trema,o=L.objets,f=L.drapeaux,la=L.lanternes,le=L.leviers,cp=P.cp,es=L.etoilePris,mu=L.murs,so=L.socles,ac=L.accents,pp=L.pagesPris,tj=L.tigreJauge,lt=L.leviersActifs,ll=L.lanternesAllumees;
         charger(niv,cp);
         L.trema=t; L.objets=o; L.drapeaux=f; L.lanternes=la; L.leviers=le; L.etoilePris=es;
+        L.murs=mu; L.socles=so; L.accents=ac; L.pagesPris=pp; L.tigreJauge=tj;
+        L.leviersActifs=lt; L.lanternesAllumees=ll;
         L.portes.forEach(p=>{ if(L.leviers.some(v=>v.cle===p.cle&&v.actif)) p.actif=true; });
         P.inv=2;
       } else charger(niv,P.cp);
@@ -767,18 +1042,25 @@ function gagne(){
   const d=L.d;
   let et=1;
   if(P.pv/P.pvmax>=.7) et++;
-  const pot=L.etoilePris&&(L.lanternes.length?L.lanternesAllumees===L.lanternes.length:true)&&(L.leviers.length?L.leviersActifs===L.leviers.length:true);
+  const pot=d.tome===2
+    ?d.missions.every(m=>missionProgres(m[2])>=1)
+    :(L.etoilePris&&(L.lanternes.length?L.lanternesAllumees===L.lanternes.length:true)&&(L.leviers.length?L.leviersActifs===L.leviers.length:true));
   if(pot) et++;
   et=Math.min(3,et);
   sau.scores[niv]=Math.max(sau.scores[niv]||0,score);
   sau.etoiles[niv]=Math.max(sau.etoiles[niv]||0,et);
   if(niv<NIVEAUX.length-1){
     sau.debloque=Math.max(sau.debloque,niv+1); enregistrer();
+    const suivant=niv+1;
+    let label='▶ Niveau suivant',action=()=>presenter(suivant);
+    if(niv===3){ label='▶ Commencer le Tome II'; action=()=>cine(SUITE_INTRO,()=>presenter(suivant)); }
+    else if(niv===7){ label='▶ Fin de l’Acte I'; action=()=>cine(FIN_ACTE1,()=>presenter(suivant)); }
+    else if(niv===9){ label='▶ Fin de l’Acte II'; action=()=>cine(FIN_ACTE2,()=>presenter(suivant)); }
     menu(`<h1>${'★'.repeat(et)}${'☆'.repeat(3-et)}</h1><h2>Niveau réussi !</h2><p>Score : ${score}</p><p class="sous">${d.nom} terminé · ${et} mission${et>1?'s':''} bonus réussie${et>1?'s':''}</p>`,
-      [['▶ Niveau suivant',()=>presenter(niv+1)],['Rejouer',()=>presenter(niv),'s'],['Menu principal',titre,'s']]);
+      [[label,action],['Rejouer',()=>presenter(niv),'s'],['Menu principal',titre,'s']]);
   } else {
     enregistrer();
-    cine(FIN,()=>menu('<h1>ANAÏS</h1><h2>Aventure terminée 👑</h2><canvas id="illustration-tigre-fin" class="illustration-tigre-fin" role="img" aria-label="Le Tigre Blanc"></canvas><h2>Joyeux Noël ANAÏS</h2><p>Le Tigre Blanc a enfin corrigé sa faute.<br>Score final : ★ '+score+'</p><p class="sous">Signé : quelqu’un qui n’oublie plus tes deux points. 💛</p>',[['Rejouer',titre]],true));
+    cine(FIN_TOME2,()=>menu('<h1>ANAÏS</h1><h2>Tome II terminé 👑</h2><canvas id="illustration-tigre-fin" class="illustration-tigre-fin" role="img" aria-label="Le Tigre Blanc"></canvas><h2>Joyeux Noël ANAÏS</h2><p>Le vrai coupable a retrouvé un nom : INCONNU.<br>Score final : ★ '+score+'</p><p class="sous">À suivre : Tome III — Les Mots Volés. 💛</p>',[['Rejouer',titre]],true));
   }
 }
 
@@ -787,6 +1069,7 @@ function presse(k,v){
     if(k==='s') sautNeuf=true;
     if(k==='l') lumNeuf=true;
     if(k==='dash') dashNeuf=true;
+    if(k==='tigre') tigreNeuf=true;
   }
   K[k]=v;
 }
@@ -799,7 +1082,7 @@ document.querySelectorAll('#pad button').forEach(b=>{
   });
   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>{ b.classList.remove('on'); presse(k,false); }));
 });
-const TOUCHES={ArrowLeft:'g',KeyA:'g',ArrowRight:'d',KeyD:'d',ArrowUp:'s',Space:'s',KeyW:'s',KeyL:'l',KeyE:'l',ShiftLeft:'dash',ShiftRight:'dash',KeyK:'dash',KeyX:'dash'};
+const TOUCHES={ArrowLeft:'g',KeyA:'g',ArrowRight:'d',KeyD:'d',ArrowUp:'s',Space:'s',KeyW:'s',KeyL:'l',KeyE:'l',ShiftLeft:'dash',ShiftRight:'dash',KeyK:'dash',KeyX:'dash',KeyT:'tigre',KeyC:'tigre'};
 window.addEventListener('keydown',e=>{
   audioPrendre();
   if(ecran==='cine'&&(e.code==='Space'||e.code==='Enter')){ e.preventDefault(); finCine(); return; }
@@ -817,8 +1100,8 @@ $('passer').onclick=()=>{ audioPrendre(); finCine(); };
 $('b-pause').onclick=pause;
 $('b-son').onclick=()=>{ sau.son=!sau.son; muet=!sau.son; enregistrer(); $('b-son').textContent=muet?'∅':'♫'; $('b-son').classList.toggle('éteint',muet); if(!muet){ audioPrendre(); bip(660,.15,'sine',.05); } };
 $('b-secousse').onclick=()=>{ sau.secousse=!sau.secousse; enregistrer(); $('b-secousse').classList.toggle('éteint',!sau.secousse); };
-$('b-quetes').onclick=()=>{ if(ecran!=='jeu') return; journal(); $('journal').hidden=false; $('menu').hidden=true; ecran='journal'; };
-$('b-fermer-journal').onclick=()=>{ $('journal').hidden=true; if(L) interfaceJeu(); else titre(); };
+$('b-quetes').onclick=()=>{ if(ecran!=='jeu') return; ongletJ='quetes'; ouvrirJournal(false); };
+$('b-fermer-journal').onclick=()=>{ $('journal').hidden=true; if(journalRetour==='titre') titre(); else interfaceJeu(); };
 $('b-son').textContent=muet?'∅':'♫';
 $('b-son').classList.toggle('éteint',muet);
 $('b-secousse').classList.toggle('éteint',!sau.secousse);
@@ -837,6 +1120,7 @@ function gamepad(){
   presse('s',!!p.buttons[0]?.pressed);
   presse('dash',!!p.buttons[1]?.pressed||!!p.buttons[5]?.pressed);
   presse('l',!!p.buttons[2]?.pressed||!!p.buttons[3]?.pressed);
+  presse('tigre',!!p.buttons[4]?.pressed||!!p.buttons[7]?.pressed);
 }
 
 function boucle(t){
