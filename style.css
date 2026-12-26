@@ -77,15 +77,21 @@ button:active{transform:scale(.95)}
 #haut{z-index:5;top:calc(var(--safe-t) + 10px);right:calc(var(--safe-r) + 10px);left:auto;bottom:auto;display:flex;gap:6px;pointer-events:auto}
 #haut button{width:38px;height:38px;border-radius:11px;background:#0d0c09d9;border:1px solid #ffffff30;font-size:1rem;backdrop-filter:blur(8px);box-shadow:0 4px 14px #0006}
 #haut button:hover{border-color:var(--j);background:#ffd21f22}
+#haut button#b-boutique{width:auto;padding:0 10px;font-weight:800;font-size:.8rem;color:var(--j2)}
 #haut button.éteint{opacity:.45}
 
 /* ---------- journal ---------- */
-#journal{z-index:7;pointer-events:auto;display:flex;flex-direction:column;gap:12px;width:min(380px,88vw);max-height:min(72vh,560px);right:auto;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#1a170f,#0c0b08);border:2px solid var(--bord);border-radius:20px;padding:18px;box-shadow:0 20px 70px #000c;overflow:auto}
-#journal h2{color:var(--j);font-size:1.25rem}
-#onglets-journal{display:flex;gap:6px}
-#onglets-journal button{flex:1;padding:7px 10px;border-radius:10px;border:1px solid var(--bord);background:#ffffff0c;color:inherit;font-weight:800;font-size:.8rem;cursor:pointer}
-#onglets-journal button.actif{border-color:var(--j);color:var(--j2);background:#ffd21f1c}
-#journal-contenu{display:flex;flex-direction:column;gap:10px;flex:1}
+#journal,#boutique{z-index:7;pointer-events:auto;display:flex;flex-direction:column;gap:12px;width:min(380px,88vw);max-height:min(72vh,560px);right:auto;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#1a170f,#0c0b08);border:2px solid var(--bord);border-radius:20px;padding:18px;box-shadow:0 20px 70px #000c;overflow:auto}
+#journal h2,#boutique h2{color:var(--j);font-size:1.25rem}
+#pieces-boutique{font-weight:800;color:var(--j2);font-size:.95rem}
+#onglets-journal,#onglets-boutique{display:flex;gap:6px}
+#onglets-journal button,#onglets-boutique button{flex:1;padding:7px 10px;border-radius:10px;border:1px solid var(--bord);background:#ffffff0c;color:inherit;font-weight:800;font-size:.8rem;cursor:pointer}
+#onglets-journal button.actif,#onglets-boutique button.actif{border-color:var(--j);color:var(--j2);background:#ffd21f1c}
+#journal-contenu,#boutique-contenu{display:flex;flex-direction:column;gap:10px;flex:1}
+.boutique-acheter{margin-top:8px;width:100%;padding:7px 10px;border-radius:9px;border:1px solid var(--j);background:#ffd21f22;color:var(--j2);font-weight:800;font-size:.8rem;cursor:pointer}
+.boutique-acheter:disabled{opacity:.65;cursor:default;border-color:var(--bord);background:#ffffff0c;color:inherit}
+.qbloc.max{border-color:var(--j)}
+.qbloc.equipe{border-color:#6ee7a877}
 .qbloc{background:#ffffff08;border:1px solid #ffffff1c;border-radius:12px;padding:10px 12px}
 .qbloc h3{font-family:system-ui,sans-serif;font-size:.85rem;color:var(--j2);margin-bottom:4px}
 .qbloc p{font-size:.78rem;line-height:1.45;color:#dbd4be}
@@ -93,7 +99,7 @@ button:active{transform:scale(.95)}
 .qbloc .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--j),#fff);transition:width .3s}
 .qbloc.fait{border-color:#6ee7a877}
 .qbloc.fait h3::after{content:" ✓";color:var(--vert)}
-#journal .bouton{align-self:flex-end}
+#journal .bouton,#boutique .bouton{align-self:flex-end}
 
 /* ---------- toasts ---------- */
 #toasts{z-index:6;position:fixed;top:auto;bottom:calc(var(--safe-b) + 92px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;width:min(420px,90vw)}
@@ -198,8 +204,10 @@ html,body{background:#a8def4}
 #haut{gap:7px}
 #haut button{width:42px;height:42px;border-radius:15px;font-size:1.1rem}
 #haut button:hover{background:#fff;border-color:#f2bc62}
-#journal{background:#fffdf0f5;color:#23415f;border:2px solid white;box-shadow:0 24px 70px #25476045}
-#journal h2{color:#bc7b32}
+#journal,#boutique{background:#fffdf0f5;color:#23415f;border:2px solid white;box-shadow:0 24px 70px #25476045}
+#journal h2,#boutique h2{color:#bc7b32}
+#pieces-boutique{color:#a86d28}
+.boutique-acheter{border-color:#d69a4a;background:#fff1c9;color:#84531a}
 .qbloc{background:#eef6f3;border-color:#d6e6e3}
 .qbloc h3{color:#315b77}
 .qbloc p{color:#526c7d}
@@ -259,11 +267,12 @@ html,body{background:#a8def4}
   #effets{justify-content:flex-start}
   #barre-boss{bottom:calc(var(--safe-b) + 116px);width:min(84vw,360px)}
   #pad{align-items:flex-end;gap:8px}
-  .pad-groupe:last-child{display:grid;grid-template-columns:clamp(44px,12vw,52px) clamp(68px,18vw,82px);grid-template-rows:clamp(40px,11vw,48px) clamp(40px,11vw,48px) clamp(40px,11vw,48px);gap:6px}
+  .pad-groupe:last-child{display:grid;grid-template-columns:clamp(42px,11vw,50px) clamp(66px,17vw,80px);grid-template-rows:repeat(4,clamp(36px,10vw,44px));gap:5px}
   .pad-groupe:last-child [data-k="l"]{grid-column:1;grid-row:1}
   .pad-groupe:last-child [data-k="dash"]{grid-column:1;grid-row:2}
   .pad-groupe:last-child [data-k="tigre"]{grid-column:1;grid-row:3}
-  .pad-groupe:last-child [data-k="s"]{grid-column:2;grid-row:1 / span 3;align-self:center}
+  .pad-groupe:last-child [data-k="attaque"]{grid-column:1;grid-row:4}
+  .pad-groupe:last-child [data-k="s"]{grid-column:2;grid-row:1 / span 4;align-self:center}
   #sous-titre{bottom:calc(var(--safe-b) + 92px);padding-inline:20px}
   #texte-cine{font-size:clamp(1rem,4vw,1.25rem)}
   .bouton-passer{font-size:.82rem;padding:10px 14px}
@@ -337,8 +346,10 @@ html,body{background:#0b0d13;color:var(--b)}
 #haut button{width:39px;height:39px;border-radius:3px;font-family:Georgia,serif;font-size:1.08rem}
 #haut button:hover{background:#262a33;border-color:#efebe0}
 
-#journal{background:#10131bee;color:#efeee8;border:1px solid #c7c5bd88;border-radius:3px;box-shadow:0 24px 80px #000d}
-#journal h2{color:#ede8dc}
+#journal,#boutique{background:#10131bee;color:#efeee8;border:1px solid #c7c5bd88;border-radius:3px;box-shadow:0 24px 80px #000d}
+#journal h2,#boutique h2{color:#ede8dc}
+#pieces-boutique{color:#ded6ca}
+.boutique-acheter{border-color:#c7c5bd88;background:#262a33;color:#e0ddcf}
 .qbloc{background:#171a24;border:1px solid #777c8966;border-radius:2px}
 .qbloc h3{color:#e0ddcf}
 .qbloc p{color:#b8bbc1}

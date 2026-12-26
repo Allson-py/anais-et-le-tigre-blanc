@@ -310,7 +310,7 @@ function drawButterfly(ctx, x, y, time, scale = 1) {
 function drawItem(ctx, o, time) {
   const x = o.x;
   const y = o.y + Math.sin(time * 3 + o.phase) * 4;
-  const colors = { t: '#f3eee4', c: '#b8d5df', etoile: '#e6c79a', coeur: '#d88e9c', plume: '#b8d5df', bouclier: '#a7d8e0', pollen: '#e9d88f', piege: '#bba2d2', encre: '#abb4cb', inverse: '#b6bfda', vitesse: '#f0c98c', aimant: '#d8a9a0', accent: '#f6e7c8', page: '#f2ead8' };
+  const colors = { t: '#f3eee4', c: '#b8d5df', piece: '#ffd21f', etoile: '#e6c79a', coeur: '#d88e9c', plume: '#b8d5df', bouclier: '#a7d8e0', pollen: '#e9d88f', piege: '#bba2d2', encre: '#abb4cb', inverse: '#b6bfda', vitesse: '#f0c98c', aimant: '#d8a9a0', accent: '#f6e7c8', page: '#f2ead8' };
   const col = colors[o.k] || '#e9e3da';
   glow(ctx, x, y, o.k === 'etoile' ? 24 : 16, col);
   if (o.k === 't') {
@@ -334,6 +334,10 @@ function drawItem(ctx, o, time) {
       }
       g.closePath();
     }, col, 2);
+  } else if (o.k === 'piece') {
+    ellipse(ctx, x, y, 7, 7, '#c98b20', '#3c2b12', 1.5);
+    ellipse(ctx, x, y, 4.5, 4.5, '#ffd21f', '#fff0b0', 1);
+    label(ctx, '◇', x, y - 1, 9, '#6a4612');
   } else if (o.k === 'accent') {
     ellipse(ctx, x, y, 9, 9, '#2a2232', col, 1.6);
     label(ctx, o.arg || '¨', x, y - 1, 16, col);
@@ -633,7 +637,7 @@ export class Rendu2D {
       const action = P.dash > 0 ? 'dash' : !P.sol ? 'jump' : Math.abs(P.vx) > 25 ? 'run' : 'idle';
       drawGirl(ctx, P.x - cam + P.w / 2, P.y + P.h, P.dir, temps, action, 1);
     }
-    L.proj.forEach(q => label(ctx, q.m, q.x - cam, q.y + 5, q.onde ? 20 : 14, q.onde ? '#d9bfd8' : '#e8e4dc'));
+    L.proj.forEach(q => label(ctx, q.m, q.x - cam, q.y + 5, q.onde ? 20 : q.arme ? 18 : 14, q.arme ? '#ffd21f' : q.onde ? '#d9bfd8' : '#e8e4dc'));
   }
 
   dessinerCine(ctx, { stage, scT, temps, largeur, hauteur, oy }) {

@@ -61,6 +61,7 @@
 
 <div id="haut" class="couche" hidden>
   <button id="b-quetes" type="button" aria-label="Quêtes" title="Quêtes">⌖</button>
+  <button id="b-boutique" type="button" aria-label="Boutique" title="Boutique">◇ 0</button>
   <button id="b-son" type="button" aria-label="Son" title="Son">♫</button>
   <button id="b-secousse" type="button" aria-label="Secousse" title="Secousse">≈</button>
   <button id="b-pause" type="button" aria-label="Pause" title="Pause">Ⅱ</button>
@@ -71,6 +72,14 @@
   <div id="onglets-journal"><button type="button" data-onglet="quetes" class="actif">Quêtes</button><button type="button" data-onglet="carnets">Carnets</button></div>
   <div id="journal-contenu"></div>
   <button id="b-fermer-journal" class="bouton s" type="button">Fermer</button>
+</aside>
+
+<aside id="boutique" class="couche" hidden aria-label="Boutique d’Anaïs">
+  <h2>🏪 Boutique d’Anaïs</h2>
+  <div id="pieces-boutique">◇ 0 pièces</div>
+  <div id="onglets-boutique"><button type="button" data-onglet="armes" class="actif">Armes</button><button type="button" data-onglet="pouvoirs">Pouvoirs</button><button type="button" data-onglet="bonus">Bonus</button></div>
+  <div id="boutique-contenu"></div>
+  <button id="b-fermer-boutique" class="bouton s" type="button">Fermer</button>
 </aside>
 
 <div id="toasts" class="couche" aria-live="polite"></div>
@@ -84,6 +93,7 @@
     <button data-k="l" class="pad-bouton petit" type="button" aria-label="Luciole">◉</button>
     <button data-k="dash" class="pad-bouton petit" type="button" aria-label="Élan">⇢</button>
     <button data-k="tigre" class="pad-bouton petit" type="button" aria-label="Tigre Blanc">🐯</button>
+    <button data-k="attaque" class="pad-bouton petit" type="button" aria-label="Attaquer">⚔</button>
     <button data-k="s" class="pad-bouton saut" type="button" aria-label="Sauter">↑</button>
   </div>
 </div>
