@@ -84,6 +84,7 @@ function creerBg(src,nom){
   bgAudio.addEventListener('error',()=>{ toast('🎵 Lecture impossible de ce fichier audio','malus'); });
   bgNom=nom||'Musique MP3';
   appliquerMusiqueBg();
+  if(ecran==='menu'&&!$('menu').hidden&&$('contenu-menu').querySelector('h2')?.textContent==='Réglages') reglages();
 }
 async function chargerMusiqueLocale(){
   try{
@@ -318,7 +319,7 @@ const BOUTIQUE=[
 ];
 const SAUVE_CLE='anais-save-v3',SAUVE_ANCIENNE='anais-save-v2';
 let sau={
-  debloque:0,scores:[],etoiles:[],pages:[],pieces:0,achats:['craie'],equipe:'craie',niv:{},
+  debloque:0,scores:[],etoiles:[],pages:[],pieces:0,achats:['craie'],equipe:'craie',niv:{},musiquePerso:true,
   son:true,secousse:true,pad:-1,facile:false,sansPieges:false
 };
 try{
