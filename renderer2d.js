@@ -2066,3 +2066,15 @@ export class Rendu2D {
     drawTiger(ctx, largeur / 2, hauteur - 5, -1, temps, 'idle', scale);
   }
 }
+
+// Rendu Vignette Shader
+export function dessinerVignette(ctx, w, h) {
+  ctx.save();
+  ctx.globalCompositeOperation = "multiply";
+  let grad = ctx.createRadialGradient(w/2, h/2, Math.min(w, h) * 0.4, w/2, h/2, Math.max(w, h) * 0.8);
+  grad.addColorStop(0, "rgba(0, 0, 0, 0)");
+  grad.addColorStop(1, "rgba(0, 0, 0, 0.65)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+}
