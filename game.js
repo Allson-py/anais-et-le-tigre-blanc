@@ -221,7 +221,7 @@ const BOSS_CFG={
   effaceur:{w:80,h:84,pv:8,phrase:'🖋️ « Je t’ai déjà effacée... »'}
 };
 const BOUTIQUE=[
-  {id:'craie',cat:'armes',nom:'Craie d’or',prix:0,max:1,desc:'L’arme d’origine : écrase les inconscients en sautant.'},
+  {id:'craie',cat:'armes',nom:'Craie d’or',prix:0,max:1,desc:'L’arme d’origine : frappe devant toi et rebondis sur une frappe plongeante.'},
   {id:'pinceau',cat:'armes',nom:'Pinceau d’encre',prix:120,max:1,desc:'Touche F / ⚔ : lance un trait d’encre qui étourdit et blesse les boss.'},
   {id:'gomme',cat:'armes',nom:'Gomme effaceuse',prix:220,max:1,desc:'Efface les projectiles autour de toi et dissipe les ennemis proches.'},
   {id:'plume',cat:'armes',nom:'Plume de corbeau',prix:320,max:1,desc:'Maintiens Saut en l’air pour piquer et écraser tout sur ton passage.'},
@@ -278,7 +278,7 @@ window.addEventListener('pointermove',e=>{
   ptrTY=(e.clientY/H-.5)*2;
 });
 function onde(x,y,col='#ecc978',r0=10,r1=70,dur=.4,w=4){ ondes.push({x,y,col,r0,r1,v:dur,maxV:dur,w}); }
-const K={g:false,d:false,s:false,l:false,dash:false,tigre:false,attaque:false};
+const K={g:false,d:false,s:false,bas:false,l:false,dash:false,tigre:false,attaque:false};
 let sautNeuf=false,lumNeuf=false,dashNeuf=false,tigreNeuf=false,attaqueNeuf=false,der=0,hudT=0,combo=0,comboT=0,manqueT=0;
 
 function charger(i,cpX){
@@ -322,7 +322,7 @@ function charger(i,cpX){
   const pvmax=(sau.facile?130:100)+25*(sau.niv.vie||0),lumMax=10+4*(sau.niv.luciole||0);
   P={x:40,y:SOL-40,w:18,h:38,vx:0,vy:0,sol:null,dir:1,pv:pvmax,pvmax,
     inv:0,plume:0,bouclier:possede('bouclier'),encre:0,inverse:0,vitesse:0,aimant:0,lum:lumMax,lumMax,allume:false,
-    double:false,coyote:0,tampon:0,dash:0,dashCD:0,attaqueCD:0,atkT:0,plonge:false,images:[],pas:0,atterri:0};
+    double:false,coyote:0,tampon:0,dash:0,dashCD:0,attaqueCD:0,atkT:0,atkDirection:'devant',atkMelee:false,atkCibles:new Set(),plonge:false,images:[],pas:0,atterri:0};
   if(cpX){ P.x=P.sur=cpX; P.y=SOL-60; cam=Math.max(0,cpX-VW*.4); }
   else { P.sur=40; cam=0; }
   parts=[]; textes=[]; flashes=[]; ondes=[]; combo=0; comboT=0; manqueT=0;
@@ -344,6 +344,17 @@ function poussiere(x,y,n=5){ for(let i=0;i<n;i++) parts.push({x,y,vx:rand(-60,60
 function secouer(f){ if(sau.secousse) secousse=Math.max(secousse,f); }
 function point(lbl,x,y,col=J){ textes.push({t:lbl,x,y,v:1.2,col}); }
 function ajouteScore(n){ const v=Math.round(n*(possede('bonus-score')?1.25:1)); score+=v; combo=n>=100?combo+1:combo; comboT=2.5; }
+function zoneAttaque(){
+  return P.atkDirection==='bas'
+    ? {x:P.x-8,y:P.y+P.h-2,w:P.w+16,h:34}
+    : {x:P.dir>0?P.x+P.w-2:P.x-30,y:P.y+7,w:32,h:26};
+}
+function toucherEnnemi(e){
+  e.mort=true; ajouteScore(150); gagnePieces(25,e.x+22,e.y-8);
+  onde(e.x+22,e.y+10,J,8,56,.34,3.5); eclat(e.x+22,e.y,J,18);
+  point('FRAPPÉ !',e.x,e.y-8); bip(220,.12,'square',.07,520); secouer(.12);
+  if(P.atkDirection==='bas'){ P.vy=-440; P.double=true; }
+}
 
 function blesser(q,recul){
   if(P.inv>0||ecran!=='jeu'||L.gagne) return;
@@ -362,22 +373,32 @@ function maj(dt){
   if(P.atkT>0) P.atkT=Math.max(0,P.atkT-dt);
   if(attaqueNeuf){
     attaqueNeuf=false;
-    if(sau.equipe==='pinceau'&&P.attaqueCD<=0){
-      P.attaqueCD=1.1; P.atkT=.26;
-      L.proj.push({x:P.x+9+P.dir*18,y:P.y+19,vx:P.dir*440,vy:0,m:'—',arme:true});
-      onde(P.x+9+P.dir*16,P.y+19,'#9ce2ee',6,36,.28,3);
-      bip(520,.14,'triangle',.05,240); eclat(P.x+9+P.dir*18,P.y+19,'#b9d8e2',8,.6);
-    } else if(sau.equipe==='gomme'&&P.attaqueCD<=0){
-      P.attaqueCD=1.6; P.atkT=.3;
-      onde(P.x+9,P.y+19,'#f2ebe0',14,142,.42,4.5);
-      L.proj=L.proj.filter(q=>Math.abs(q.x-(P.x+9))>180);
-      L.ennemis.forEach(e=>{
-        if(e.mort||Math.abs(e.x+22-(P.x+9))>95||Math.abs(e.y-P.y)>65) return;
-        e.mort=true; ajouteScore(150); gagnePieces(25,e.x+22,e.y-12); eclat(e.x+22,e.y,'#e8e4dc',18); point('EFFACÉ !',e.x,e.y-8);
-      });
-      eclat(P.x+9,P.y+19,'#e8e4dc',26,1.1); bip(300,.2,'sine',.06,120); secouer(.15);
+    if(sau.equipe==='pinceau'){
+      P.atkMelee=false; P.atkDirection='devant';
+      if(P.attaqueCD<=0){
+        P.attaqueCD=1.1; P.atkT=.26;
+        L.proj.push({x:P.x+9+P.dir*18,y:P.y+19,vx:P.dir*440,vy:0,m:'—',arme:true});
+        onde(P.x+9+P.dir*16,P.y+19,'#9ce2ee',6,36,.28,3);
+        bip(520,.14,'triangle',.05,240); eclat(P.x+9+P.dir*18,P.y+19,'#b9d8e2',8,.6);
+      }
+    } else if(sau.equipe==='gomme'){
+      P.atkMelee=false; P.atkDirection='devant';
+      if(P.attaqueCD<=0){
+        P.attaqueCD=1.6; P.atkT=.3;
+        onde(P.x+9,P.y+19,'#f2ebe0',14,142,.42,4.5);
+        L.proj=L.proj.filter(q=>Math.abs(q.x-(P.x+9))>180);
+        L.ennemis.forEach(e=>{
+          if(e.mort||Math.abs(e.x+22-(P.x+9))>95||Math.abs(e.y-P.y)>65) return;
+          e.mort=true; ajouteScore(150); gagnePieces(25,e.x+22,e.y-12); eclat(e.x+22,e.y,'#e8e4dc',18); point('EFFACÉ !',e.x,e.y-8);
+        });
+        eclat(P.x+9,P.y+19,'#e8e4dc',26,1.1); bip(300,.2,'sine',.06,120); secouer(.15);
+      }
     } else if(P.attaqueCD<=0){
-      P.atkT=.22;
+      P.attaqueCD=.42; P.atkT=.26; P.atkMelee=true; P.atkCibles.clear();
+      P.atkDirection=!P.sol&&(K.bas||(K.s&&P.vy>60))?'bas':'devant';
+      const zone=zoneAttaque();
+      onde(zone.x+zone.w/2,P.atkDirection==='bas'?P.y+P.h+6:P.y+20,J,5,28,.2,2.5);
+      bip(360,.1,'triangle',.045,620);
     }
   }
   if(sau.equipe==='gomme') L.proj=L.proj.filter(q=>!(Math.hypot(q.x-(P.x+9),q.y-(P.y+19))<58));
@@ -579,6 +600,9 @@ function maj(dt){
     if(e.mort) return;
     e.x+=e.v*dt;
     if(e.x>e.b){ e.v=-Math.abs(e.v); } if(e.x<e.a){ e.v=Math.abs(e.v); }
+    if(P.atkMelee&&P.atkT>0&&!P.atkCibles.has(e)&&touche(zoneAttaque(),e.x,e.y,44,22)){
+      P.atkCibles.add(e); toucherEnnemi(e); return;
+    }
     if(touche(P,e.x,e.y,44,22)){
       if((P.vy>60||P.plonge)&&P.y+P.h<e.y+18){
         e.mort=true; P.vy=-440; P.double=true; ajouteScore(100+combo*20); gagnePieces(25,e.x+22,e.y-8);
@@ -588,6 +612,12 @@ function maj(dt){
       } else blesser(15,true);
     }
   });
+  const boss=L.boss;
+  if(P.atkMelee&&P.atkT>0&&boss?.actif&&!boss.mort&&boss.etat==='sonne'&&!P.atkCibles.has(boss)&&touche(zoneAttaque(),boss.x,boss.y,boss.w,boss.h)){
+    P.atkCibles.add(boss);
+    blesserBoss(boss,Math.sign(boss.x+boss.w/2-(P.x+P.w/2))||P.dir);
+    if(P.atkDirection==='bas'){ P.vy=-520; P.double=true; }
+  }
   L.objets.forEach(o=>{
     if(o.pris) return;
     let ox=o.x,oy=o.y+Math.sin(temps*3+o.phase)*4;
@@ -747,7 +777,7 @@ function dessinJeu(){
   X.setTransform(1,0,0,1,0,0);
   X.clearRect(0,0,C.width,C.height);
   X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
-  Rendu.dessinerJeu(X,{L,P,cam,temps,largeur:VW,hauteur:VH,oy:OY,arme:sau.equipe,skin:sau.skin,atkProgress:P.atkT>0?1-P.atkT/.26:0,ondes});
+  Rendu.dessinerJeu(X,{L,P,cam,temps,largeur:VW,hauteur:VH,oy:OY,arme:sau.equipe,skin:sau.skin,atkProgress:P.atkT>0?1-P.atkT/.26:0,atkDirection:P.atkDirection,ondes});
 
   if(L.d.noir){
     N.setTransform(1,0,0,1,0,0);
@@ -1102,7 +1132,7 @@ function interfaceJeu(){
   $('pad').hidden=!(tactile||sau.pad===1);
   ecran='jeu';
 }
-function toucheClavierReset(){ K.g=K.d=K.s=K.l=K.dash=K.tigre=K.attaque=false; }
+function toucheClavierReset(){ K.g=K.d=K.s=K.bas=K.l=K.dash=K.tigre=K.attaque=false; }
 function titre(){
   $('cadre').hidden=false;
   const carte=$('carte');
@@ -1127,7 +1157,7 @@ function titre(){
   ecran='menu';
 }
 function aide(){
-  menu('<h2>Comment jouer</h2><div class="basique"><div><b>◀ ▶ / A D</b><br>Courir et se faufiler</div><div><b>⤒ / Espace / W</b><br>Sauter (maintenir = plus haut)</div><div><b>💡 / L / E</b><br>Luciole : 10 s max, puis recharge</div><div><b>⚡ / Maj / K</b><br>Élan rapide pour franchir les pièges</div><div><b>Sauter sur les ennemis</b><br>Écrase les « inconscients » et les boss</div><div><b>🏮 & 🔓</b><br>Allume les lanternes et active les leviers</div><div><b>🐯 / T</b><br>Invoque le Tigre Blanc : brise les murs d’encre et repousse les gardes</div><div><b>F / ⚔</b><br>Utilise l’arme achetée en boutique (Pinceau, Gomme…)</div><div><b>¨ ´ ˆ & 📖</b><br>Ramasse les accents, pose-les sur les socles et retrouve les 5 carnets</div></div><p class="sous">Ramasse les pièces ◇ pour acheter armes, pouvoirs, bonus et nouveaux personnages (onglet Persos) dans la boutique. Le papillon montre le prochain objectif. Clavier : Échap pour la pause.</p>',[['Retour',titre,'s']],false,true);
+  menu('<h2>Comment jouer</h2><div class="basique"><div><b>◀ ▶ / A D</b><br>Courir et se faufiler</div><div><b>⤒ / Espace / W</b><br>Sauter (maintenir = plus haut)</div><div><b>💡 / L / E</b><br>Luciole : 10 s max, puis recharge</div><div><b>⚡ / Maj / K</b><br>Élan rapide pour franchir les pièges</div><div><b>F / ⚔</b><br>Frappe devant ; en l’air, ↓ / S + F (ou Saut + F en tombant) pour rebondir</div><div><b>Sauter sur les ennemis</b><br>Écrase les « inconscients » et les boss</div><div><b>🏮 & 🔓</b><br>Allume les lanternes et active les leviers</div><div><b>🐯 / T</b><br>Invoque le Tigre Blanc : brise les murs d’encre et repousse les gardes</div><div><b>F / ⚔ avec une arme spéciale</b><br>Utilise le Pinceau ou la Gomme achetés en boutique</div><div><b>¨ ´ ˆ & 📖</b><br>Ramasse les accents, pose-les sur les socles et retrouve les 5 carnets</div></div><p class="sous">Ramasse les pièces ◇ pour acheter armes, pouvoirs, bonus et nouveaux personnages (onglet Persos) dans la boutique. Le papillon montre le prochain objectif. Clavier : Échap pour la pause.</p>',[['Retour',titre,'s']],false,true);
 }
 function reglages(){
   const bts=[
@@ -1178,7 +1208,8 @@ function presenter(i){
   charger(i);
   const d=NIVEAUX[i];
   const tome=d.tome||1;
-  menu(`<p class="sous">Chapitre ${i+1} sur ${NIVEAUX.length} · ${tome===2?'Tome II · Acte '+d.acte:'Tome I'}</p><h1>${d.nom}</h1><p>🎯 ${d.quete}</p>${d.noir?'<p class="sous">🌑 Salles sombres : la luciole n’éclaire pas plus de 10 secondes. Allume les lanternes, ou invoque le Tigre.</p>':''}<p class="sous">Missions bonus : ${d.missions.map(m=>m[0]).join(' · ')}</p>`,[['C’est parti !',interfaceJeu],['Retour',titre,'s']]);
+  const demarrer=()=>{ interfaceJeu(); if(i===0) toast('F : frappe · ↓ + F en l’air : rebond plongeant','bonus'); };
+  menu(`<p class="sous">Chapitre ${i+1} sur ${NIVEAUX.length} · ${tome===2?'Tome II · Acte '+d.acte:'Tome I'}</p><h1>${d.nom}</h1><p>🎯 ${d.quete}</p>${d.noir?'<p class="sous">🌑 Salles sombres : la luciole n’éclaire pas plus de 10 secondes. Allume les lanternes, ou invoque le Tigre.</p>':''}<p class="sous">Missions bonus : ${d.missions.map(m=>m[0]).join(' · ')}</p>`,[['C’est parti !',demarrer],['Retour',titre,'s']]);
 }
 function pause(){
   if(ecran!=='jeu') return;
@@ -1290,7 +1321,7 @@ document.querySelectorAll('#pad button').forEach(b=>{
   });
   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>{ b.classList.remove('on'); presse(k,false); }));
 });
-const TOUCHES={ArrowLeft:'g',KeyA:'g',ArrowRight:'d',KeyD:'d',ArrowUp:'s',Space:'s',KeyW:'s',KeyL:'l',KeyE:'l',ShiftLeft:'dash',ShiftRight:'dash',KeyK:'dash',KeyX:'dash',KeyT:'tigre',KeyC:'tigre',KeyF:'attaque',KeyJ:'attaque'};
+const TOUCHES={ArrowLeft:'g',KeyA:'g',ArrowRight:'d',KeyD:'d',ArrowUp:'s',Space:'s',KeyW:'s',ArrowDown:'bas',KeyS:'bas',KeyL:'l',KeyE:'l',ShiftLeft:'dash',ShiftRight:'dash',KeyK:'dash',KeyX:'dash',KeyT:'tigre',KeyC:'tigre',KeyF:'attaque',KeyJ:'attaque'};
 window.addEventListener('keydown',e=>{
   audioPrendre();
   if(ecran==='cine'&&(e.code==='Space'||e.code==='Enter')){ e.preventDefault(); finCine(); return; }
@@ -1328,6 +1359,7 @@ function gamepad(){
   const ax=p.axes[0]||0;
   presse('g',ax<-.3||!!p.buttons[14]?.pressed);
   presse('d',ax>.3||!!p.buttons[15]?.pressed);
+  presse('bas',(p.axes[1]||0)>.45||!!p.buttons[13]?.pressed);
   presse('s',!!p.buttons[0]?.pressed);
   presse('dash',!!p.buttons[1]?.pressed||!!p.buttons[5]?.pressed);
   presse('l',!!p.buttons[2]?.pressed||!!p.buttons[3]?.pressed);
