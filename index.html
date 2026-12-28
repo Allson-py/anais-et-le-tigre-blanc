@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#10131b">
+<meta name="theme-color" content="#090c14">
 <meta name="description" content="Anaïs et le Tigre Blanc — aventure de plateforme 2D en français, illustrée à l'encre. Retrouve les trémas volés et corrige le nom d'Anaïs.">
 <meta name="claude:search" content="Aventure de plateforme 2D en français : Anaïs poursuit un tigre blanc qui a mal écrit son prénom, avec une luciole pour éclairer et un papillon pour guider. Illustrations sombres dessinées, pièges, quêtes et boss.">
 <title>Anaïs et le Tigre Blanc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,8 +17,9 @@
 
 <div id="chargement" class="couche">
   <div class="charge-carte">
-    <span class="charge-trema">¨</span>
+    <span class="charge-trema" aria-hidden="true">¨</span>
     <h1>Anaïs et le Tigre Blanc</h1>
+    <div class="charge-sep" aria-hidden="true"><span></span><i></i><span></span></div>
     <p id="charge-texte">Préparation des illustrations…</p>
     <div class="charge-piste"><div id="charge-barre"></div></div>
   </div>
@@ -26,7 +30,10 @@
 <div id="cine" class="couche" hidden>
   <div class="barre barre-haut"><span class="filet"></span></div>
   <div class="barre barre-bas"><span class="filet"></span></div>
-  <div id="sous-titre"><p id="texte-cine"></p><div id="points-cine"></div></div>
+  <div id="sous-titre">
+    <p id="texte-cine"></p>
+    <div id="points-cine"></div>
+  </div>
   <button id="passer" class="bouton-passer" type="button">Passer l’intro ▶▶</button>
 </div>
 
@@ -43,9 +50,9 @@
       <span id="txt-lum" class="valeur">10s</span>
     </div>
     <div id="jauges-bas">
-      <span id="trema-pips" class="pips"></span>
-      <span class="score" title="Éclats récupérés"><span aria-hidden="true">◇</span><span id="score-val">0</span></span>
-      <span id="dash-pip" class="dash" title="Élan">⚡</span>
+      <span id="trema-pips" class="pips" title="Trémas trouvés"></span>
+      <span class="score" title="Score"><span aria-hidden="true">✦</span><span id="score-val">0</span></span>
+      <span id="dash-pip" class="dash" title="Élan (Maj / K)">⚡</span>
       <span id="tigre-pip" class="dash" title="Tigre Blanc (T)">🐯</span>
     </div>
   </div>
@@ -68,22 +75,33 @@
 </div>
 
 <aside id="journal" class="couche" hidden aria-label="Journal de quêtes">
-  <h2>⌖ Journal d’aventure</h2>
-  <div id="onglets-journal"><button type="button" data-onglet="quetes" class="actif">Quêtes</button><button type="button" data-onglet="carnets">Carnets</button></div>
+  <div class="panneau-tete">
+    <h2>⌖ Journal d’aventure</h2>
+    <p class="panneau-sous">Missions en cours et pages retrouvées</p>
+  </div>
+  <div id="onglets-journal" class="onglets">
+    <button type="button" data-onglet="quetes" class="actif">Quêtes</button>
+    <button type="button" data-onglet="carnets">Carnets</button>
+  </div>
   <div id="journal-contenu"></div>
   <button id="b-fermer-journal" class="bouton s" type="button">Fermer</button>
 </aside>
 
 <aside id="boutique" class="couche" hidden aria-label="Boutique d’Anaïs">
-  <h2>🏪 Boutique d’Anaïs</h2>
-  <div id="pieces-boutique">◇ 0 pièces</div>
-  <div id="onglets-boutique"><button type="button" data-onglet="armes" class="actif">Armes</button><button type="button" data-onglet="pouvoirs">Pouvoirs</button><button type="button" data-onglet="bonus">Bonus</button></div>
+  <div class="panneau-tete">
+    <h2>✧ Boutique d’Anaïs</h2>
+    <div id="pieces-boutique">◇ 0 pièces</div>
+  </div>
+  <div id="onglets-boutique" class="onglets">
+    <button type="button" data-onglet="armes" class="actif">Armes</button>
+    <button type="button" data-onglet="pouvoirs">Pouvoirs</button>
+    <button type="button" data-onglet="bonus">Bonus</button>
+  </div>
   <div id="boutique-contenu"></div>
   <button id="b-fermer-boutique" class="bouton s" type="button">Fermer</button>
 </aside>
 
 <div id="toasts" class="couche" aria-live="polite"></div>
-<input id="input-musique" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav" hidden>
 
 <div id="pad" class="couche" hidden>
   <div class="pad-groupe">
@@ -101,7 +119,7 @@
 
 <div id="menu" class="couche" hidden>
   <div id="carte">
-    <div class="ornement">¨</div>
+    <div class="ornement" aria-hidden="true">¨</div>
     <div id="contenu-menu"></div>
   </div>
 </div>
