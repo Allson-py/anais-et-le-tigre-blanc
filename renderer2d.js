@@ -1970,7 +1970,7 @@ export class Rendu2D {
       drawGirl(ctx, P.x - cam + P.w / 2, P.y + P.h, P.dir, temps, action, 1, girlOpts);
     }
 
-    L.proj.forEach(q => label(ctx, q.m, q.x - cam, q.y + 5, q.onde ? 22 : q.arme ? 19 : 15, q.arme ? OR : q.onde ? '#e6c5ec' : IVOIRE));
+    L.proj.forEach(q => label(ctx, q.m, q.x - cam, q.y + 5, q.gardien ? 19 : q.onde ? 22 : q.arme ? 19 : 15, q.arme ? OR : q.gardien || q.onde ? '#e6c5ec' : IVOIRE));
   }
 
   dessinerCine(ctx, { stage, scT, temps, largeur, hauteur, oy }) {

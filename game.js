@@ -519,7 +519,7 @@ function maj(dt){
   if(P.wall>0&&!P.sol){
     if(K.s&&P.griffe<=0&&P.attente<=0&&P.glisse<=0){
       P.vy=Math.max(P.vy,P.glisse>0?720:-115);
-      if(P.vy>0){ P.glisse=.1; P.vx=0; if(Math.random()<.4) onde(P.x,P.y,'#ffeed0',2,15,0.2,1); poussiere(P.x+9,P.y+P.h,1); }
+      if(P.vy>0){ P.glisse=.1; P.vx=0; if(Math.random()<.4) onde(P.x+9,P.y+P.h,'#ffeed0',2,15,0.2,1); poussiere(P.x+9,P.y+P.h,1); }
     }
     P.griffe=Math.max(0,P.griffe-dt);
     if(P.griffe<=0){
@@ -591,7 +591,7 @@ function maj(dt){
   if(P.tampon>0){
     if(P.coyote>0){
       P.vy=P.encre>0?-560:-630; P.tampon=0; P.coyote=0; P.double=true;
-      onde(P.x,P.y,'#ffeed0',2,15,0.2,1); poussiere(P.x+9,P.y+P.h,7); bip(330,.14,'square',.04,660);
+      onde(P.x+9,P.y+P.h,'#ffeed0',2,15,0.2,1); poussiere(P.x+9,P.y+P.h,7); bip(330,.14,'square',.04,660);
     } else if(P.double&&P.plume>0){
       P.vy=-570; P.tampon=0; P.double=false;
       eclat(P.x+9,P.y+P.h,'#fff',9,.6); bip(500,.14,'square',.04,900);
@@ -618,14 +618,14 @@ function maj(dt){
     P.vx=0;
     if(!textes.length) dire('Un mur d’encre… Invoque le Tigre !',P.x,P.y-24);
   });
-  if(Math.abs(P.x-avant)>1&&P.sol&&P.dash<=0&&Math.random()<.3) onde(P.x,P.y,'#ffeed0',2,15,0.2,1); poussiere(P.x+9,P.y+P.h,1);
+  if(Math.abs(P.x-avant)>1&&P.sol&&P.dash<=0&&Math.random()<.3) onde(P.x+9,P.y+P.h,'#ffeed0',2,15,0.2,1); poussiere(P.x+9,P.y+P.h,1);
 
   const pied=P.y+P.h; P.y+=P.vy*dt; P.sol=null;
   for(const s of [...L.sols,...L.plats]){
     if(P.x+P.w>s.x&&P.x<s.x+s.w&&P.vy>=0&&pied<=s.y+Math.max(8,(s.dy||0)+6)&&P.y+P.h>=s.y){
       const atterri=!P.sol&&P.vy>220;
       P.y=s.y-P.h; P.vy=0; P.sol=s;
-      if(atterri){ P.atterri=.14; onde(P.x,P.y,'#ffeed0',2,15,0.2,1); poussiere(P.x+9,s.y,5); }
+      if(atterri){ P.atterri=.14; onde(P.x+9,P.y+P.h,'#ffeed0',2,15,0.2,1); poussiere(P.x+9,s.y,5); }
       if(!s.g&&s.y===SOL&&P.x>s.x+30&&P.x<s.x+s.w-48) P.sur=P.x;
     }
   }
@@ -855,13 +855,11 @@ function majBoss(dt){
        const mot=b.k==='tigre'?'anais':b.k==='correcteur'?'✕':b.k==='effaceur'?(b.phase===2?'—':'¨'):b.k==='gomme-censeure'?'·':'▰';
        for(let i=0;i<(rage?3:2);i++) L.proj.push({x:b.x+b.w/2,y:b.y+20,vx:vers*(150+i*55),vy:-220-i*60,m:mot});
        
-       // AJOUT DE GARDIENS : apparition d'un gardien harceleur (un projectile à tête chercheuse rapide)
        if(Math.random() < 0.7) {
          toast('⚠️ Le Gardien surgit !', 'malus');
-         // Un projectile rapide '*' qui se dirige verticalement vers le joueur pour le gêner
-         L.proj.push({x: P.x + (Math.random() * 200 - 100), y: b.y - 100, vx: 0, vy: 250, m: '✦', gardien: true});
+         L.proj.push({x:b.x+b.w/2,y:b.y-40,vx:vers*110,vy:-110,m:'✦',gardien:true});
+         onde(b.x+b.w/2,b.y-40,'#e6c5ec',6,48,.35,3); bip(440,.16,'triangle',.05,880);
        }
-       
       b.etat='attente'; b.t=rage?.9:1.4; bip(250,.2,'square',.06,120);
     }
   } else if(b.etat==='prepare'){
@@ -885,6 +883,13 @@ function majBoss(dt){
     }
   }
   L.proj.forEach(q=>{
+    if(q.gardien){
+      const dx=P.x+9-q.x, dy=P.y+19-q.y, dd=Math.hypot(dx,dy)||1;
+      q.vx+=(dx/dd)*380*dt; q.vy+=(dy/dd)*380*dt;
+      const v=Math.hypot(q.vx,q.vy);
+      if(v>260){ q.vx=q.vx/v*260; q.vy=q.vy/v*260; }
+      if(Math.random()<.35) onde(q.x,q.y,'#e6c5ec',1,8,.18,1);
+    }
     q.x+=q.vx*dt;
     if(!q.onde){ q.vy+=500*dt; q.y+=q.vy*dt; }
     if(q.arme){
@@ -894,8 +899,11 @@ function majBoss(dt){
       }
       return;
     }
+    if(P.atkMelee&&P.atkT>0&&!q.arme&&touche(zoneAttaque(),q.x-8,q.y-8,16,16)){
+      q.fini=true; eclat(q.x,q.y,'#e6c5ec',10,.8); bip(680,.07,'triangle',.04,1200); return;
+    }
     if(touche(P,q.x-12,q.y-8,24,16)){
-      blesser(14,true); q.fini=true;
+      blesser(q.gardien?18:14,true); q.fini=true;
       if(b.k==='correcteur'&&P.inv>0) P.inverse=Math.max(P.inverse,2.5);
     }
   });
@@ -912,12 +920,10 @@ function majBoss(dt){
 }
 
 function dessinJeu(){
-  // Application du shader de vignette post-rendu
-  defer(() => dessinerVignette(X, W, H));
   X.setTransform(1,0,0,1,0,0);
   X.clearRect(0,0,C.width,C.height);
   X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
-  Rendu.dessinerVignette(X, W, H); Rendu.dessiner(X,{L,P,cam,temps,largeur:VW,hauteur:VH,oy:OY,arme:sau.equipe,skin:sau.skin,atkProgress:P.atkT>0?1-P.atkT/.26:0,atkDirection:P.atkDirection,ondes});
+  Rendu.dessinerJeu(X,{L,P,cam,temps,largeur:VW,hauteur:VH,oy:OY,arme:sau.equipe,skin:sau.skin,atkProgress:P.atkT>0?1-P.atkT/.26:0,atkDirection:P.atkDirection,ondes});
 
   if(L.d.noir){
     N.setTransform(1,0,0,1,0,0);
@@ -944,12 +950,14 @@ function dessinJeu(){
   }
 
   if(P.allume&&Math.random()<.5) parts.push({x:P.x+9-P.dir*22,y:P.y-6,vx:rand(-12,12),vy:rand(-16,-4),v:.45,col:'#ffe966',r:1.5});
-  L.proj.forEach(q=>ecrit(q.m,q.x-cam,q.y+5,q.onde?22:q.arme?18:15,q.arme?'#ffd21f':q.onde?J:'#fff'));
+  L.proj.forEach(q=>ecrit(q.m,q.x-cam,q.y+5,q.gardien?19:q.onde?22:q.arme?18:15,q.arme?'#ffd21f':q.gardien?'#e6c5ec':q.onde?J:'#fff'));
   parts.forEach(q=>{ X.globalAlpha=Math.min(1,q.v*2); rond(q.x-cam,q.y,q.r,q.col); });
   X.globalAlpha=1;
   textes.forEach(t=>ecrit(t.t,Math.max(90,Math.min(VW-90,t.x-cam)),Math.max(70,t.y),14,t.col||J));
   flashes.forEach(f=>{ X.globalAlpha=f.a; boite(0,-OY,VW,VH,f.col); });
   X.globalAlpha=1;
+  X.setTransform(1,0,0,1,0,0);
+  dessinerVignette(X,C.width,C.height);
   majHud();
 }
 
