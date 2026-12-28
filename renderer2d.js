@@ -1000,8 +1000,8 @@ function drawBoss(ctx, b, time, dir = -1, camera = 0) {
     ctx.strokeStyle = '#2b1e10'; ctx.lineWidth = 1.4; ctx.stroke();
 
     // Red banner sash
-    ctx.fillStyle = '#a83c4b'; ctx.fillRect(-23, -25, 46, 16);
-    label(ctx, 'CORRECTEUR', 0, -17, 7.5, '#fff4ea');
+    ctx.fillStyle = '#a83c4b'; ctx.fillRect(-24.5, -25, 49, 16);
+    label(ctx, 'CORRECTEUR', 0, -17, 6.4, '#fff4ea');
 
     // Asymmetric monocle eyes: ✕ and ✓
     glow(ctx, -9, -46, 8, '#ff7d88', '77');

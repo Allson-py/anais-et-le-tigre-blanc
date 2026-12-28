@@ -265,7 +265,14 @@ function gagnePieces(n,x,y){
   return v;
 }
 
-let ecran='intro',niv=0,L=null,P=null,cam=0,temps=0,score=0,parts=[],textes=[],flashes=[],secousse=0,gel=0,menuFinale=false;
+let ecran='intro',niv=0,L=null,P=null,cam=0,temps=0,score=0,parts=[],textes=[],flashes=[],ondes=[],secousse=0,gel=0,menuFinale=false;
+let ptrX=0,ptrY=0,ptrTX=0,ptrTY=0;
+window.addEventListener('pointermove',e=>{
+  if(!W||!H) return;
+  ptrTX=(e.clientX/W-.5)*2;
+  ptrTY=(e.clientY/H-.5)*2;
+});
+function onde(x,y,col='#ecc978',r0=10,r1=70,dur=.4,w=4){ ondes.push({x,y,col,r0,r1,v:dur,maxV:dur,w}); }
 const K={g:false,d:false,s:false,l:false,dash:false,tigre:false,attaque:false};
 let sautNeuf=false,lumNeuf=false,dashNeuf=false,tigreNeuf=false,attaqueNeuf=false,der=0,hudT=0,combo=0,comboT=0,manqueT=0;
 
@@ -310,10 +317,10 @@ function charger(i,cpX){
   const pvmax=(sau.facile?130:100)+25*(sau.niv.vie||0),lumMax=10+4*(sau.niv.luciole||0);
   P={x:40,y:SOL-40,w:18,h:38,vx:0,vy:0,sol:null,dir:1,pv:pvmax,pvmax,
     inv:0,plume:0,bouclier:possede('bouclier'),encre:0,inverse:0,vitesse:0,aimant:0,lum:lumMax,lumMax,allume:false,
-    double:false,coyote:0,tampon:0,dash:0,dashCD:0,attaqueCD:0,plonge:false,images:[],pas:0,atterri:0};
+    double:false,coyote:0,tampon:0,dash:0,dashCD:0,attaqueCD:0,atkT:0,plonge:false,images:[],pas:0,atterri:0};
   if(cpX){ P.x=P.sur=cpX; P.y=SOL-60; cam=Math.max(0,cpX-VW*.4); }
   else { P.sur=40; cam=0; }
-  parts=[]; textes=[]; flashes=[]; combo=0; comboT=0; manqueT=0;
+  parts=[]; textes=[]; flashes=[]; ondes=[]; combo=0; comboT=0; manqueT=0;
   majHud(true);
   if(d.tome===2&&i===4) setTimeout(()=>{ if(ecran==='jeu'&&niv===i) toast('🐯 Touche T pour invoquer le Tigre Blanc !'); },900);
 }
@@ -347,20 +354,25 @@ function blesser(q,recul){
 function maj(dt){
   const d=L.d;
   if(P.attaqueCD>0) P.attaqueCD-=dt;
+  if(P.atkT>0) P.atkT=Math.max(0,P.atkT-dt);
   if(attaqueNeuf){
     attaqueNeuf=false;
     if(sau.equipe==='pinceau'&&P.attaqueCD<=0){
-      P.attaqueCD=1.1;
+      P.attaqueCD=1.1; P.atkT=.26;
       L.proj.push({x:P.x+9+P.dir*18,y:P.y+19,vx:P.dir*440,vy:0,m:'—',arme:true});
+      onde(P.x+9+P.dir*16,P.y+19,'#9ce2ee',6,36,.28,3);
       bip(520,.14,'triangle',.05,240); eclat(P.x+9+P.dir*18,P.y+19,'#b9d8e2',8,.6);
     } else if(sau.equipe==='gomme'&&P.attaqueCD<=0){
-      P.attaqueCD=1.6;
+      P.attaqueCD=1.6; P.atkT=.3;
+      onde(P.x+9,P.y+19,'#f2ebe0',14,142,.42,4.5);
       L.proj=L.proj.filter(q=>Math.abs(q.x-(P.x+9))>180);
       L.ennemis.forEach(e=>{
         if(e.mort||Math.abs(e.x+22-(P.x+9))>95||Math.abs(e.y-P.y)>65) return;
         e.mort=true; ajouteScore(150); gagnePieces(25,e.x+22,e.y-12); eclat(e.x+22,e.y,'#e8e4dc',18); point('EFFACÉ !',e.x,e.y-8);
       });
       eclat(P.x+9,P.y+19,'#e8e4dc',26,1.1); bip(300,.2,'sine',.06,120); secouer(.15);
+    } else if(P.attaqueCD<=0){
+      P.atkT=.22;
     }
   }
   if(sau.equipe==='gomme') L.proj=L.proj.filter(q=>!(Math.hypot(q.x-(P.x+9),q.y-(P.y+19))<58));
@@ -369,8 +381,9 @@ function maj(dt){
     tigreNeuf=false;
     if(L.tigreT<=0&&L.tigreJauge>=3){
       L.tigreT=L.tigreDuree; L.tigreJauge=Math.max(0,L.tigreJauge-3);
+      onde(P.x+9,P.y+19,'#ffefc4',14,118,.52,5);
       eclat(P.x+9,P.y+19,'#f3e5c4',28,1.2); bip(280,.3,'sawtooth',.07,620); secouer(.2);
-      toast('🐯 Tigre Blanc invoqué !','bonus'); dire('Je suis là, Anaïs !',P.x-20,P.y-26);
+      toast('🐯 Tigre Blanc invoqué !','bonus'); dire('Je suis là, Anaïs !',P.x+8,P.y-46);
     } else { dire('Le Tigre reprend son souffle...'); toast('🐯 Tigre en attente','malus'); }
   }
   if(L.tigreT>0){
@@ -378,7 +391,7 @@ function maj(dt){
     L.tigreJauge=Math.min(L.tigreMax,L.tigreJauge+dt*.9*L.tigreRecharge);
     L.murs.forEach(m=>{
       if(m.brise||!touche(P,m.x-80,m.y-20,m.w+160,m.h+40)) return;
-      m.brise=true; eclat(m.x+m.w/2,m.y+m.h/2,'#c9a8e8',30,1.2); ajouteScore(250); gagnePieces(40,m.x+m.w/2,m.y);
+      m.brise=true; onde(m.x+m.w/2,m.y+m.h/2,'#d1aee0',14,112,.48,5); eclat(m.x+m.w/2,m.y+m.h/2,'#c9a8e8',30,1.2); ajouteScore(250); gagnePieces(40,m.x+m.w/2,m.y);
       toast('💥 Mur d’encre brisé !','bonus'); secouer(.25); bip(140,.25,'sawtooth',.07,70);
     });
     L.ennemis.forEach(e=>{
@@ -564,6 +577,7 @@ function maj(dt){
     if(touche(P,e.x,e.y,44,22)){
       if((P.vy>60||P.plonge)&&P.y+P.h<e.y+18){
         e.mort=true; P.vy=-440; P.double=true; ajouteScore(100+combo*20); gagnePieces(25,e.x+22,e.y-8);
+        onde(e.x+22,e.y+10,J,8,56,.34,3.5);
         eclat(e.x+22,e.y,J,18); point('INCONSCIENT !',e.x,e.y-8);
         bip(200,.15,'square',.07,500); secouer(.15);
       } else blesser(15,true);
@@ -581,9 +595,9 @@ function maj(dt){
       const malus=o.k==='piege'||o.k==='encre'||o.k==='inverse';
       eclat(ox,oy,o.k==='piece'?'#ffd21f':malus?'#888':J,16); bip(700,.15,'triangle',.08,1300);
       if(o.k==='piece'){ L.piecesRamassees++; gagnePieces(10,ox,oy-8); }
-      else if(o.k==='t'){ L.trema++; ajouteScore(500); gagnePieces(possede('bonus-trema')?100:50,ox,oy-10); dire('Tréma '+L.trema+'/'+L.total+' !'); toast('¨ Tréma '+L.trema+'/'+L.total,'bonus'); }
+      else if(o.k==='t'){ L.trema++; ajouteScore(500); gagnePieces(possede('bonus-trema')?100:50,ox,oy-10); onde(ox,oy,'#ffefc4',8,56,.42,3.5); dire('Tréma '+L.trema+'/'+L.total+' !'); toast('¨ Tréma '+L.trema+'/'+L.total,'bonus'); }
       else if(o.k==='c'){ ajouteScore(200); gagnePieces(15,ox,oy); point('+200',ox,oy); }
-      else if(o.k==='etoile'){ L.etoilePris=true; ajouteScore(1000); gagnePieces(200,ox,oy-10); eclat(ox,oy,'#fff',36,1.4); toast('⭐ Étoile secrète ! (+1000)','bonus'); bip(900,.4,'sine',.07,1600); }
+      else if(o.k==='etoile'){ L.etoilePris=true; ajouteScore(1000); gagnePieces(200,ox,oy-10); onde(ox,oy,'#fff4cc',12,86,.52,4); eclat(ox,oy,'#fff',36,1.4); toast('⭐ Étoile secrète ! (+1000)','bonus'); bip(900,.4,'sine',.07,1600); }
       else if(o.k==='coeur'){ P.pv=Math.min(P.pvmax,P.pv+35); dire('+ vie'); toast('❤ +35 vie','bonus'); }
       else if(o.k==='plume'){ P.plume=20; toast('🪶 Double saut 20 s','bonus'); }
       else if(o.k==='bouclier'){ P.bouclier=true; toast('🛡️ Bouclier','bonus'); }
@@ -623,12 +637,14 @@ function maj(dt){
   if(manqueT>0) manqueT-=dt;
   parts=parts.filter(q=>(q.v-=dt)>0);
   parts.forEach(q=>{ q.x+=q.vx*dt; q.y+=q.vy*dt; q.vy+=400*dt; });
+  ondes=ondes.filter(q=>(q.v-=dt)>0);
   textes=textes.filter(t=>(t.v-=dt)>0); textes.forEach(t=>t.y-=22*dt);
   flashes=flashes.filter(f=>(f.a-=dt*1.6)>0);
 }
 
 function blesserBoss(b,vers){
   b.pv--; b.blesse=1; ajouteScore(300); gagnePieces(sau.equipe==='lyre'?60:35,b.x+b.w/2,b.y); secouer(.35); gel=.06;
+  onde(b.x+b.w/2,b.y+b.h/2,J,14,96,.44,5);
   eclat(b.x+b.w/2,b.y,J,28,1.3); point('INCONSCIENT !',b.x,b.y-10);
   bip(150,.3,'square',.1,600);
   if(b.pv<=0){
@@ -680,6 +696,7 @@ function majBoss(dt){
   } else if(b.etat==='charge'){
     if((b.x<=g+4&&b.vx<0)||(b.x+b.w>=dr-4&&b.vx>0)){
       b.etat='sonne'; b.t=1.9; b.vx=0; secouer(.45); bip(80,.4,'sawtooth',.12,40);
+      onde(b.x+b.w/2,b.y+b.h/2,'#ffbbc2',12,86,.42,4.5);
       dire('Sonné ! Saute-lui dessus !',b.x,b.y-14); toast('💥 Sonné ! Saute-lui dessus','bonus');
     }
   } else if(b.etat==='sonne'){ if(b.t<=0){ b.etat='attente'; b.t=.6; } }
@@ -690,6 +707,7 @@ function majBoss(dt){
     b.y=SOL-b.h; b.vy=0;
     if(b.etat==='saut'){
       b.etat='attente'; b.t=rage?.7:1.2; secouer(.3); bip(60,.3,'sawtooth',.12,30);
+      onde(b.x+b.w/2,SOL-4,'#e99aa6',16,120,.45,4);
       [-1,1].forEach(s=>L.proj.push({x:b.x+b.w/2,y:SOL-10,vx:s*(rage?250:190),vy:0,m:'≋',onde:true}));
     }
   }
@@ -724,7 +742,7 @@ function dessinJeu(){
   X.setTransform(1,0,0,1,0,0);
   X.clearRect(0,0,C.width,C.height);
   X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
-  Rendu.dessinerJeu(X,{L,P,cam,temps,largeur:VW,hauteur:VH,oy:OY});
+  Rendu.dessinerJeu(X,{L,P,cam,temps,largeur:VW,hauteur:VH,oy:OY,arme:sau.equipe,atkProgress:P.atkT>0?1-P.atkT/.26:0,ondes});
 
   if(L.d.noir){
     N.setTransform(1,0,0,1,0,0);
@@ -790,9 +808,10 @@ function majHud(force){
   const bb=$('barre-boss');
   if(L.boss&&L.boss.actif&&!L.boss.mort){
     bb.hidden=false;
+    bb.classList.toggle('rage',L.boss.pv<=L.boss.max/2);
     $('boss-nom').textContent={gomme:'LA GOMME',tigre:'TIGRE BLANC','gomme-censeure':'LA GOMME-CENSEURE',correcteur:'LE CORRECTEUR',effaceur:L.boss.phase===2?'INCONNU':'L’EFFACEUR'}[L.boss.k]||'LA GOMME';
     $('boss-remplissage').style.width=(L.boss.pv/L.boss.max*100)+'%';
-  } else bb.hidden=true;
+  } else { bb.hidden=true; bb.classList.remove('rage'); }
 }
 
 const CARNETS=[
@@ -1172,6 +1191,8 @@ function cheatBoss(k){
   P.inv=1.5;
   P.lum=P.lumMax;
   P.allume=true;
+  L.drapeaux.forEach(f=>{ if(f.x<=P.x) f.pris=true; });
+  $('toasts').innerHTML='';
   cam=porte;
   majHud(true);
   interfaceJeu();
@@ -1307,13 +1328,15 @@ function boucle(t){
   secousse=Math.max(0,secousse-dt*1.8);
   secX=secousse?(Math.random()-.5)*12:0;
   secY=secousse?(Math.random()-.5)*9:0;
+  ptrX+=(ptrTX-ptrX)*Math.min(1,dt*4.5);
+  ptrY+=(ptrTY-ptrY)*Math.min(1,dt*4.5);
   if(ecran==='cine') dessinCine();
   else if(L&&ecran!=='titre'&&ecran!=='menu'&&ecran!=='fin') dessinJeu();
   else {
     X.setTransform(1,0,0,1,0,0);
     X.clearRect(0,0,C.width,C.height);
     X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
-    Rendu.dessinerMenu(X,{largeur:VW,hauteur:VH,oy:OY,temps});
+    Rendu.dessinerMenu(X,{largeur:VW,hauteur:VH,oy:OY,temps,ptrX,ptrY,arme:sau.equipe});
   }
   if(ecran==='menu'&&menuFinale) dessinerTigreFinal();
   requestAnimationFrame(boucle);
