@@ -116,7 +116,7 @@ function drawKeyPrompt(ctx, x, y, keyText, color = OR, time = 0) {
   ctx.restore();
 }
 
-function drawHeldWeapon(ctx, arme, time, atkProgress) {
+function drawHeldWeapon(ctx, arme, time, atkProgress, atkDirection = 'devant') {
   const swing = atkProgress > 0 ? Math.sin(atkProgress * Math.PI) * 1.35 : 0;
   ctx.save();
   ctx.translate(7.5, -20.5);
@@ -184,7 +184,8 @@ function drawHeldWeapon(ctx, arme, time, atkProgress) {
   if (atkProgress > 0.15 && atkProgress < 0.88) {
     ctx.globalAlpha = Math.sin(atkProgress * Math.PI) * 0.65;
     trait(ctx, g => {
-      g.arc(10, -2, 22, -1.2, 0.7);
+      if (atkDirection === 'bas') g.arc(3, 9, 18, 0.12, Math.PI - 0.12);
+      else g.arc(10, -2, 22, -1.2, 0.7);
     }, arme === 'pinceau' ? '#9ce2ee' : OR, 3.2);
     ctx.globalAlpha = 1;
   }
@@ -340,7 +341,7 @@ export function dessinerApercuPersonnage(canvas, skinId, temps = 0, arme = 'crai
 function drawGirl(ctx, x, foot, dir, time, action = 'idle', scale = 1, opts = {}) {
   if (opts.skin && opts.skin !== 'anais' && drawSkinSprite(ctx, opts.skin, x, foot, dir, time, action, scale, opts)) return;
   const {
-    vx = 0, vy = 0, arme = 'craie', atkProgress = 0,
+    vx = 0, vy = 0, arme = 'craie', atkProgress = 0, atkDirection = 'devant',
     squash = 0, lit = false, lowHp = false, blinkOffset = 0, lookY = 0
   } = opts;
 
@@ -607,7 +608,7 @@ function drawGirl(ctx, x, foot, dir, time, action = 'idle', scale = 1, opts = {}
     g.moveTo(4.8, -26);
     g.quadraticCurveTo(8, -22, 8.5, -20 + (atkProgress > 0 ? -2 : stride * 0.25));
   }, '#f6d4be', 2.4);
-  drawHeldWeapon(ctx, arme, time, atkProgress);
+  drawHeldWeapon(ctx, arme, time, atkProgress, atkDirection);
 
   ctx.restore();
 }
@@ -1789,7 +1790,7 @@ function drawExitPortal(ctx, ex, unlocked, time) {
 
 /* ---------- Classe Rendu2D ---------- */
 export class Rendu2D {
-  dessinerJeu(ctx, { L, P, cam, temps, largeur, hauteur, oy, arme = 'craie', skin = 'anais', atkProgress = 0, ondes = [] }) {
+  dessinerJeu(ctx, { L, P, cam, temps, largeur, hauteur, oy, arme = 'craie', skin = 'anais', atkProgress = 0, atkDirection = 'devant', ondes = [] }) {
     const theme = L.d.theme;
     drawBackground(ctx, theme, cam, largeur, hauteur, oy, temps);
 
@@ -1953,7 +1954,7 @@ export class Rendu2D {
     }
 
     const girlOpts = {
-      vx: P.vx, vy: P.vy, arme, atkProgress, skin,
+      vx: P.vx, vy: P.vy, arme, atkProgress, atkDirection, skin,
       squash: P.atterri > 0 ? P.atterri / 0.14 : 0,
       lit: P.allume, lowHp: P.pv / P.pvmax < 0.35, lookY: P.vy * 0.2
     };
