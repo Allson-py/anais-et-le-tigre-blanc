@@ -204,14 +204,55 @@ const SKIN_SPRITES = {
   'skin-foret': {
     src: 'assets/persos/valkyrie-foret.png', cellW: 256, cellH: 232, ax: 115, ay: 212, corps: 190,
     anims: { idle: { row: 0, n: 8, fps: 7 }, run: { row: 1, n: 8, fps: 16 }, attack: { row: 2, n: 12 }, jump: { row: 3, n: 2 } }
+  },
+  'skin-roux': {
+    src: 'assets/persos/shinobi-roux.png', cellW: 146, cellH: 174, ax: 73, ay: 172, corps: 170, pixelArt: true,
+    anims: { idle: { row: 0, n: 6, fps: 8 }, run: { row: 1, n: 8, fps: 8 }, jump: { row: 2, n: 6, fps: 8 }, attack: { row: 3, n: 6, fps: 8 } }
+  },
+  'skin-faux': {
+    src: 'assets/persos/shinobi-faux.png', cellW: 184, cellH: 172, ax: 92, ay: 170, corps: 168, pixelArt: true,
+    anims: { idle: { row: 0, n: 6, fps: 8 }, run: { row: 1, n: 8, fps: 8 }, jump: { row: 2, n: 7, fps: 8 }, attack: { row: 3, n: 7, fps: 8 } }
+  },
+  'skin-samourai': {
+    src: 'assets/persos/shinobi-samourai.png', cellW: 184, cellH: 172, ax: 92, ay: 170, corps: 168, pixelArt: true,
+    anims: { idle: { row: 0, n: 6, fps: 8 }, run: { row: 1, n: 8, fps: 8 }, jump: { row: 2, n: 7, fps: 8 }, attack: { row: 3, n: 4, fps: 8 } }
   }
 };
-const SKIN_IMAGES = {};
-for (const [id, cfg] of Object.entries(SKIN_SPRITES)) {
+const TIGRE_SPRITES = {
+  'tigre-blanc': {
+    src: 'assets/tigre/tigre-blanc.png', cellW: 152, cellH: 142, ax: 76, ay: 140, corps: 138, pixelArt: true,
+    anims: { idle: { row: 0, n: 7, fps: 10 }, run: { row: 1, n: 7, fps: 10 }, jump: { row: 2, n: 8, fps: 10 }, attack: { row: 3, n: 5, fps: 10 } }
+  },
+  'tigre-boss': {
+    src: 'assets/tigre/tigre-boss.png', cellW: 152, cellH: 142, ax: 76, ay: 140, corps: 138, pixelArt: true,
+    anims: { idle: { row: 0, n: 7, fps: 10 }, run: { row: 1, n: 7, fps: 10 }, jump: { row: 2, n: 8, fps: 10 }, attack: { row: 3, n: 5, fps: 10 } }
+  }
+};
+const BOSS_SPRITES = {
+  gomme: {
+    src: 'assets/boss/boss-gomme.png', cellW: 284, cellH: 164, ax: 142, ay: 162, corps: 160, pixelArt: true,
+    anims: { idle: { row: 0, n: 6, fps: 7 }, run: { row: 1, n: 6, fps: 7 }, attack: { row: 2, n: 5, fps: 7 }, hurt: { row: 3, n: 2, fps: 7 } }
+  },
+  'gomme-censeure': {
+    src: 'assets/boss/boss-gomme-censeure.png', cellW: 292, cellH: 204, ax: 146, ay: 202, corps: 200, pixelArt: true,
+    anims: { idle: { row: 0, n: 5, fps: 7 }, run: { row: 1, n: 5, fps: 7 }, attack: { row: 2, n: 5, fps: 7 }, hurt: { row: 3, n: 2, fps: 7 } }
+  },
+  correcteur: {
+    src: 'assets/boss/boss-correcteur.png', cellW: 292, cellH: 204, ax: 146, ay: 202, corps: 200, pixelArt: true,
+    anims: { idle: { row: 0, n: 6, fps: 7 }, run: { row: 1, n: 5, fps: 7 }, attack: { row: 2, n: 5, fps: 7 }, hurt: { row: 3, n: 2, fps: 7 } }
+  },
+  effaceur: {
+    src: 'assets/boss/boss-effaceur.png', cellW: 268, cellH: 136, ax: 134, ay: 134, corps: 132, pixelArt: true,
+    anims: { idle: { row: 0, n: 3, fps: 7 }, run: { row: 1, n: 6, fps: 7 }, attack: { row: 2, n: 6, fps: 7 }, hurt: { row: 3, n: 2, fps: 7 } }
+  }
+};
+const SPRITE_IMAGES = {};
+for (const [id, cfg] of Object.entries({ ...SKIN_SPRITES, ...TIGRE_SPRITES, ...BOSS_SPRITES })) {
   const im = new Image();
   im.src = cfg.src;
-  SKIN_IMAGES[id] = im;
+  SPRITE_IMAGES[id] = im;
 }
+const SKIN_IMAGES = SPRITE_IMAGES;
 
 function drawSkinSprite(ctx, skinId, x, foot, dir, time, action, scale, opts) {
   const cfg = SKIN_SPRITES[skinId];
@@ -251,9 +292,28 @@ function drawSkinSprite(ctx, skinId, x, foot, dir, time, action, scale, opts) {
     f = Math.floor(time * a.fps) % a.n;
   }
 
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingEnabled = !cfg.pixelArt;
+  if (!cfg.pixelArt) ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, f * cfg.cellW, a.row * cfg.cellH, cfg.cellW, cfg.cellH, -cfg.ax * k, -cfg.ay * k, cfg.cellW * k, cfg.cellH * k);
+  ctx.restore();
+  return true;
+}
+
+function drawSpriteSheet(ctx, cfg, id, x, foot, dir, time, animName, k, opts = {}) {
+  const img = SPRITE_IMAGES[id];
+  if (!cfg || !img || !img.complete || !img.naturalWidth) return false;
+  const a = cfg.anims[animName] || cfg.anims.idle;
+  const f = opts.frame !== undefined
+    ? Math.min(a.n - 1, Math.max(0, Math.floor(opts.frame)))
+    : Math.floor(time * a.fps) % a.n;
+  const sx = 1 + (opts.squash || 0) * 0.14;
+  const sy = 1 - (opts.squash || 0) * 0.14;
+  ctx.save();
+  ctx.translate(x, foot);
+  ctx.scale(dir * sx * k, sy * k);
+  ctx.imageSmoothingEnabled = !cfg.pixelArt;
+  if (!cfg.pixelArt) ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, f * cfg.cellW, a.row * cfg.cellH, cfg.cellW, cfg.cellH, -cfg.ax, -cfg.ay, cfg.cellW, cfg.cellH);
   ctx.restore();
   return true;
 }
@@ -555,6 +615,30 @@ function drawGirl(ctx, x, foot, dir, time, action = 'idle', scale = 1, opts = {}
 /* ---------- Tigre Blanc (anatomie féline sculptée) ---------- */
 function drawTiger(ctx, x, foot, dir, time, action = 'idle', scale = 1, opts = {}) {
   const { enraged = false, blinkOffset = 1.1 } = opts;
+
+  const tid = opts.boss ? 'tigre-boss' : 'tigre-blanc';
+  const tcfg = TIGRE_SPRITES[tid];
+  const timg = SPRITE_IMAGES[tid];
+  if (timg && timg.complete && timg.naturalWidth) {
+    const anim = action === 'charge' || action === 'saut' ? 'run'
+      : action === 'prepare' || action === 'rire' ? 'attack' : 'idle';
+    const tk = (66 / tcfg.corps) * scale;
+    ctx.save();
+    ctx.translate(x, foot);
+    shadowGround(ctx, 0, 1, 34 * scale, 5.5 * scale, 0.46);
+    if (enraged || action === 'prepare') glow(ctx, 0, -33 * scale, 42 * scale, '#f0a69e', enraged ? '44' : '55');
+    ctx.restore();
+    if (drawSpriteSheet(ctx, tcfg, tid, x, foot, dir, time, anim, tk, { squash: opts.squash })) {
+      if (action === 'sonne') {
+        for (let i = 0; i < 3; i++) {
+          const a = time * 5 + i * (Math.PI * 2 / 3);
+          label(ctx, '✦', x + Math.cos(a) * 24 * scale, foot - 76 * scale + Math.sin(a) * 5, 12, OR);
+        }
+      }
+      if (action === 'prepare') label(ctx, '!', x + dir * 34 * scale, foot - 74 * scale, 24, '#ffc2c8');
+      return;
+    }
+  }
 
   ctx.save();
   ctx.translate(x, foot);
@@ -905,7 +989,7 @@ function drawBossCracks(ctx, dmgRatio, yTop, yBot, halfW) {
   }, 'rgba(15, 12, 22, 0.85)', 1.9);
 }
 
-function drawBoss(ctx, b, time, dir = -1, camera = 0) {
+export function drawBoss(ctx, b, time, dir = -1, camera = 0) {
   const x = b.x - camera + b.w / 2;
   const foot = b.y + b.h;
   const dmgRatio = 1 - Math.max(0, b.pv) / Math.max(1, b.max);
@@ -924,10 +1008,33 @@ function drawBoss(ctx, b, time, dir = -1, camera = 0) {
     glow(ctx, x, foot - b.h * 0.45, Math.max(b.w, b.h) * 0.9, '#e97c8c', charging ? '77' : '44');
   }
 
+  const bcfg = BOSS_SPRITES[b.k];
+  if (bcfg && SPRITE_IMAGES[b.k]?.complete && SPRITE_IMAGES[b.k].naturalWidth) {
+    const anim = stunned ? 'hurt' : charging ? 'run' : preparing || b.etat === 'rire' ? 'attack' : 'idle';
+    const bk = b.h / bcfg.corps;
+    ctx.save();
+    ctx.translate(x, foot);
+    shadowGround(ctx, 0, 2, b.w * 0.56, 7, 0.48);
+    if (enraged) glow(ctx, 0, -b.h * 0.45, b.w * 0.9, '#e97c8c', '33');
+    ctx.restore();
+    if (drawSpriteSheet(ctx, bcfg, b.k, x, foot, dir, time, anim, bk, {
+      squash: stunned ? Math.sin(time * 16) * 0.4 : 0
+    })) {
+      drawBossCracks(ctx, dmgRatio, -b.h * 0.9, -b.h * 0.4, b.w * 0.45);
+      if (stunned) {
+        for (let i = 0; i < 3; i++) {
+          const a = time * 5 + i * (Math.PI * 2 / 3);
+          label(ctx, '✦', x + Math.cos(a) * 24, b.y - 6 + Math.sin(a) * 5, 12, OR);
+        }
+      }
+      return;
+    }
+  }
+
   // Boss White Tiger
   if (b.k === 'tigre') {
     if (enraged) glow(ctx, x, foot - 34, 68, '#f0a69e', '33');
-    drawTiger(ctx, x, foot, dir, time, b.etat, 1.5, { enraged });
+    drawTiger(ctx, x, foot, dir, time, b.etat, 1.5, { enraged, boss: true });
     if (preparing) label(ctx, '!', x + dir * 34, b.y - 16, 24, '#ffc2c8');
     else if (b.etat === 'rire') label(ctx, '?!', x + 28, b.y - 14, 19, '#e6d2f5');
     return;

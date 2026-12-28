@@ -37,27 +37,52 @@ const halo=(x,y,r,col,g=X)=>{
 };
 const touche=(a,x,y,w,h)=>a.x<x+w&&a.x+a.w>x&&a.y<y+h&&a.y+a.h>y;
 
-let ac=null,muet=false,themeSon=false;
+let ac=null,muet=false,themeSon=false,sfxBus=null,masterBus=null,voixActives=0,duck=1,duckT=0;
 function audioPrendre(){
   try{
-    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(!ac){
+      ac=new (window.AudioContext||window.webkitAudioContext)();
+      sfxBus=ac.createGain(); masterBus=ac.createGain(); masterBus.gain.value=.9;
+      const lim=ac.createDynamicsCompressor();
+      lim.threshold.value=-6; lim.knee.value=6; lim.ratio.value=12; lim.attack.value=.003; lim.release.value=.12;
+      sfxBus.connect(masterBus); masterBus.connect(lim); lim.connect(ac.destination);
+    }
     if(ac.state==='suspended') ac.resume();
     if(bgAudio&&bgAudio.paused) appliquerMusiqueBg();
+    majVolumes();
   }catch(e){}
 }
+function majVolumes(){
+  const v=sau.volumes||{musique:.7,effets:.8};
+  if(sfxBus&&ac) sfxBus.gain.setTargetAtTime(muet?0:v.effets*v.effets,ac.currentTime,.02);
+  if(bgAudio) bgAudio.volume=Math.max(0,Math.min(1,.7*(v.musique*v.musique)*duck*(muet?0:1)));
+}
+function duckMusique(niv=.45,dur=.35){
+  duck=Math.min(duck,niv); duckT=Math.max(duckT,dur); majVolumes();
+}
+function majDuck(dt){
+  if(duck>=1){ duck=1; duckT=0; return; }
+  duckT=Math.max(0,duckT-dt);
+  if(duckT<=0){ duck=Math.min(1,duck+dt*1.8); majVolumes(); }
+}
 function bip(f,d=.1,type='square',vol=.05,fin=f){
-  if(muet||!ac) return;
+  if(muet||!ac||!sfxBus||voixActives>=16) return;
   try{
-    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
-    o.type=type; o.frequency.setValueAtTime(f,t);
-    o.frequency.exponentialRampToValueAtTime(Math.max(30,fin),t+d);
+    const t=ac.currentTime, varPitch=1+(Math.random()-.5)*.05;
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type=type; o.frequency.setValueAtTime(f*varPitch,t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(30,fin*varPitch),t+d);
     g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
-    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d);
+    o.connect(g); g.connect(sfxBus);
+    voixActives++;
+    o.onended=()=>{ voixActives--; try{ o.disconnect(); g.disconnect(); }catch(_){} };
+    o.start(t); o.stop(t+d);
   }catch(e){}
 }
 let bgAudio=null;
 function appliquerMusiqueBg(){
   if(!bgAudio) return;
+  majVolumes();
   if(!sau.son||muet){ bgAudio.pause(); return; }
   bgAudio.play().catch(()=>{});
 }
@@ -221,51 +246,131 @@ const BOSS_CFG={
   effaceur:{w:80,h:84,pv:8,phrase:'🖋️ « Je t’ai déjà effacée... »'}
 };
 const BOUTIQUE=[
-  {id:'craie',cat:'armes',nom:'Craie d’or',prix:0,max:1,desc:'L’arme d’origine : écrase les inconscients en sautant.'},
-  {id:'pinceau',cat:'armes',nom:'Pinceau d’encre',prix:120,max:1,desc:'Touche F / ⚔ : lance un trait d’encre qui étourdit et blesse les boss.'},
-  {id:'gomme',cat:'armes',nom:'Gomme effaceuse',prix:220,max:1,desc:'Efface les projectiles autour de toi et dissipe les ennemis proches.'},
-  {id:'plume',cat:'armes',nom:'Plume de corbeau',prix:320,max:1,desc:'Maintiens Saut en l’air pour piquer et écraser tout sur ton passage.'},
-  {id:'lyre',cat:'armes',nom:'Lyre des Noms',prix:500,max:1,desc:'Tigre plus long, recharge rapide · pièces doublées sur les boss.'},
-  {id:'vie',cat:'pouvoirs',nom:'Cœur de cire',prix:150,max:3,desc:'+25 vie maximum par niveau (jusqu’à 3).'},
-  {id:'luciole',cat:'pouvoirs',nom:'Bocal à lucioles',prix:120,max:3,desc:'+4 s d’éclairage par niveau (jusqu’à 3).'},
-  {id:'collier',cat:'pouvoirs',nom:'Collier du Tigre',prix:200,max:2,desc:'+4 s de jauge et +1 s d’invocation par niveau.'},
-  {id:'aimant',cat:'pouvoirs',nom:'Aimant d’or',prix:180,max:1,desc:'Attire pièces et trémas en permanence.'},
-  {id:'bouclier',cat:'pouvoirs',nom:'Écu d’encre',prix:250,max:1,desc:'Un bouclier au début de chaque niveau et à chaque drapeau.'},
-  {id:'bonus-pieces',cat:'bonus',nom:'Bourse dorée',prix:90,max:1,desc:'+50 % de pièces partout.'},
-  {id:'bonus-score',cat:'bonus',nom:'Étoile filante',prix:110,max:1,desc:'+25 % de score partout.'},
-  {id:'bonus-trema',cat:'bonus',nom:'Tréma guide',prix:140,max:1,desc:'Chaque tréma rapporte le double de pièces.'},
-  {id:'bonus-reprise',cat:'bonus',nom:'Fil d’Ariane',prix:160,max:1,desc:'Drapeau automatique à 30 % et 60 % du niveau.'},
-  {id:'anais',cat:'persos',nom:'Anaïs (d’origine)',prix:0,max:1,desc:'Le personnage dessiné d’origine, fidèle au conte.'},
-  {id:'skin-bronze',cat:'persos',nom:'Valkyrie du Bronze',prix:250,max:1,desc:'Armure de bronze patiné et casque de guerrière nordique. Sprite animé complet !'},
-  {id:'skin-destin',cat:'persos',nom:'Ailes du Destin',prix:400,max:1,desc:'Armure sombre et coiffe ailée : une valkyrie rapide et élégante.'},
-  {id:'skin-foret',cat:'persos',nom:'Gardienne Sylvestre',prix:550,max:1,desc:'Armure aux tons naturels, protectrice de la forêt enchantée.'}
+  {id:'craie',cat:'armes',nom:'Craie d’or',prix:80,max:1,infini:true,desc:'L’arme d’origine : portée, dégâts et éclats améliorables sans limite.'},
+  {id:'pinceau',cat:'armes',nom:'Pinceau d’encre',prix:360,max:1,infini:true,desc:'Touche F / ⚔ : trait d’encre qui étourdit et blesse les boss · améliorable sans limite.'},
+  {id:'gomme',cat:'armes',nom:'Gomme effaceuse',prix:640,max:1,infini:true,desc:'Efface les projectiles autour de toi · rayon améliorable sans limite.'},
+  {id:'plume',cat:'armes',nom:'Plume de corbeau',prix:920,max:1,infini:true,desc:'Maintiens Saut en l’air pour piquer · puissance améliorable sans limite.'},
+  {id:'lyre',cat:'armes',nom:'Lyre des Noms',prix:1450,max:1,infini:true,desc:'Tigre plus long, recharge rapide · améliorable sans limite.'},
+  {id:'vie',cat:'pouvoirs',nom:'Cœur de cire',prix:420,max:1,infini:true,desc:'+25 vie maximum par niveau, sans limite.'},
+  {id:'luciole',cat:'pouvoirs',nom:'Bocal à lucioles',prix:360,max:1,infini:true,desc:'+4 s d’éclairage par niveau, sans limite.'},
+  {id:'collier',cat:'pouvoirs',nom:'Collier du Tigre',prix:580,max:1,infini:true,desc:'+4 s de jauge et +1 s d’invocation par niveau, sans limite.'},
+  {id:'aimant',cat:'pouvoirs',nom:'Aimant d’or',prix:520,max:1,infini:true,desc:'Attire pièces et trémas · portée améliorable sans limite.'},
+  {id:'bouclier',cat:'pouvoirs',nom:'Écu d’encre',prix:700,max:1,infini:true,desc:'Bouclier au début de chaque niveau et drapeau · charges améliorables sans limite.'},
+  {id:'bonus-pieces',cat:'bonus',nom:'Bourse dorée',prix:280,max:1,infini:true,desc:'+50 % de pièces par niveau, sans limite.'},
+  {id:'bonus-score',cat:'bonus',nom:'Étoile filante',prix:330,max:1,infini:true,desc:'+25 % de score par niveau, sans limite.'},
+  {id:'bonus-trema',cat:'bonus',nom:'Tréma guide',prix:420,max:1,infini:true,desc:'Chaque tréma rapporte +100 % de pièces par niveau, sans limite.'},
+  {id:'bonus-reprise',cat:'bonus',nom:'Fil d’Ariane',prix:480,max:1,infini:true,desc:'+1 drapeau automatique tous les 2 niveaux, sans limite.'},
+  {id:'anais',cat:'persos',nom:'Anaïs (d’origine)',prix:120,max:1,infini:true,desc:'Le personnage du conte · vigueur, vitesse et score améliorables sans limite.'},
+  {id:'skin-bronze',cat:'persos',nom:'Valkyrie du Bronze',prix:700,max:1,infini:true,desc:'Armure de bronze patiné · améliorable sans limite.'},
+  {id:'skin-destin',cat:'persos',nom:'Ailes du Destin',prix:1100,max:1,infini:true,desc:'Valkyrie rapide et élégante · améliorable sans limite.'},
+  {id:'skin-foret',cat:'persos',nom:'Gardienne Sylvestre',prix:1500,max:1,infini:true,desc:'Protectrice de la forêt enchantée · améliorable sans limite.'},
+  {id:'skin-roux',cat:'persos',nom:'Shinobi Roux',prix:900,max:1,infini:true,desc:'Ninja rouge en pixel art · 4 animations · améliorable sans limite.'},
+  {id:'skin-faux',cat:'persos',nom:'Shinobi Fauve',prix:1200,max:1,infini:true,desc:'Ninja sombre aux lames fines · 4 animations · améliorable sans limite.'},
+  {id:'skin-samourai',cat:'persos',nom:'Shinobi Samouraï',prix:1600,max:1,infini:true,desc:'Ninja au sabre · 4 animations · améliorable sans limite.'}
 ];
-const SAUVE_CLE='anais-save-v3',SAUVE_ANCIENNE='anais-save-v2';
-let sau={
-  debloque:0,scores:[],etoiles:[],pages:[],pieces:0,achats:['craie','anais'],equipe:'craie',skin:'anais',niv:{},
-  son:true,secousse:true,pad:-1,facile:false,sansPieges:false
+const SAUVE_CLE='anais-save-v3',SAUVE_BAK=SAUVE_CLE+'.bak',SAUVE_ANCIENNE='anais-save-v2',SAUVE_VERSION=4;
+const ACTIONS=[['g','Gauche'],['d','Droite'],['s','Saut'],['l','Luciole'],['dash','Élan'],['tigre','Tigre Blanc'],['attaque','Attaque'],['bas','Taillade basse']];
+const TOUCHES_DEFAUT={
+  g:['ArrowLeft','KeyA'],d:['ArrowRight','KeyD'],s:['ArrowUp','Space','KeyW'],
+  l:['KeyL','KeyE'],dash:['ShiftLeft','ShiftRight','KeyK','KeyX'],
+  tigre:['KeyT','KeyC'],attaque:['KeyF','KeyJ'],bas:['KeyS','ArrowDown']
 };
+function normaliserBindings(b){
+  const out={};
+  for(const [a] of ACTIONS){
+    const src=Array.isArray(b?.[a])?b[a].filter(c=>typeof c==='string'&&c):[...TOUCHES_DEFAUT[a]];
+    out[a]=src.length?[...new Set(src)]:[...TOUCHES_DEFAUT[a]];
+  }
+  const vus=new Set();
+  for(const [a] of ACTIONS){
+    out[a]=out[a].filter(c=>!vus.has(c));
+    if(!out[a].length) out[a]=TOUCHES_DEFAUT[a].filter(c=>!vus.has(c));
+    if(!out[a].length) out[a]=[TOUCHES_DEFAUT[a][0]];
+    out[a].forEach(c=>vus.add(c));
+  }
+  return out;
+}
+const sauBase={
+  debloque:0,scores:[],etoiles:[],pages:[],pieces:0,achats:['craie','anais'],equipe:'craie',skin:'anais',niv:{},
+  son:true,secousse:true,eclairs:true,pad:-1,facile:false,sansPieges:false,
+  volumes:{musique:.7,effets:.8},bindings:null
+};
+function normaliserSauve(o){
+  if(!o||typeof o!=='object'||Array.isArray(o)) return null;
+  if(Number(o.version||3)>SAUVE_VERSION) return null;
+  const s={...sauBase,...o,version:SAUVE_VERSION};
+  s.scores=Array.from({length:NIVEAUX.length},(_,i)=>Math.max(0,Number(s.scores?.[i])||0));
+  s.etoiles=Array.from({length:NIVEAUX.length},(_,i)=>Math.min(3,Math.max(0,Number(s.etoiles?.[i])||0)));
+  s.pages=Array.isArray(s.pages)?[...new Set(s.pages.filter(p=>Number.isInteger(p)&&p>=0&&p<5))]:[];
+  s.pieces=Math.max(0,Math.floor(Number(s.pieces)||0));
+  s.achats=Array.isArray(s.achats)?[...new Set(['craie','anais',...s.achats.filter(id=>BOUTIQUE.some(b=>b.id===id))])]:['craie','anais'];
+  s.niv=s.niv&&typeof s.niv==='object'?s.niv:{};
+  for(const b of BOUTIQUE){
+    const n=Math.max(0,Math.floor(Number(s.niv[b.id])||0));
+    s.niv[b.id]=b.infini?Math.min(9999,n):Math.min(b.max,n);
+    if(s.niv[b.id]>0&&!s.achats.includes(b.id)) s.achats.push(b.id);
+  }
+  if(!s.achats.includes(s.equipe)) s.equipe='craie';
+  if(!s.achats.includes(s.skin)||!BOUTIQUE.some(b=>b.id===s.skin&&b.cat==='persos')) s.skin='anais';
+  s.debloque=Math.min(NIVEAUX.length-1,Math.max(0,Number(s.debloque)||0));
+  s.son=s.son!==false; s.secousse=s.secousse!==false; s.eclairs=s.eclairs!==false;
+  s.facile=!!s.facile; s.sansPieges=!!s.sansPieges;
+  s.pad=[-1,0,1].includes(Number(s.pad))?Number(s.pad):-1;
+  const v=s.volumes&&typeof s.volumes==='object'?s.volumes:{};
+  s.volumes={
+    musique:Math.max(0,Math.min(1,Number(v.musique??.7))),
+    effets:Math.max(0,Math.min(1,Number(v.effets??.8)))
+  };
+  s.bindings=normaliserBindings(s.bindings);
+  return s;
+}
+let sau={...sauBase},sauRecuperee=false;
 try{
-  const o=JSON.parse(localStorage.getItem(SAUVE_CLE)||'null')||JSON.parse(localStorage.getItem(SAUVE_ANCIENNE)||'null');
-  if(o&&typeof o==='object') sau={...sau,...o};
+  for(const cle of [SAUVE_CLE,SAUVE_BAK,SAUVE_ANCIENNE]){
+    const txt=localStorage.getItem(cle);
+    if(!txt) continue;
+    try{
+      const n=normaliserSauve(JSON.parse(txt));
+      if(n){ sau=n; sauRecuperee=cle!==SAUVE_CLE; break; }
+    }catch(e){}
+  }
 }catch(e){}
-sau.scores=Array.from({length:NIVEAUX.length},(_,i)=>Number(sau.scores?.[i])||0);
-sau.etoiles=Array.from({length:NIVEAUX.length},(_,i)=>Number(sau.etoiles?.[i])||0);
-sau.pages=Array.isArray(sau.pages)?sau.pages.filter(p=>Number.isInteger(p)&&p>=0&&p<5):[];
-sau.pieces=Math.max(0,Number(sau.pieces)||0);
-sau.achats=Array.isArray(sau.achats)?[...new Set(['craie','anais',...sau.achats.filter(id=>BOUTIQUE.some(b=>b.id===id))])]:['craie','anais'];
-sau.niv=sau.niv&&typeof sau.niv==='object'?sau.niv:{};
-for(const b of BOUTIQUE) if(b.max>1) sau.niv[b.id]=Math.min(b.max,Math.max(0,Number(sau.niv[b.id])||0));
-if(!sau.achats.includes(sau.equipe)) sau.equipe='craie';
-if(!sau.achats.includes(sau.skin)||!BOUTIQUE.some(b=>b.id===sau.skin&&b.cat==='persos')) sau.skin='anais';
-sau.debloque=Math.min(NIVEAUX.length-1,Math.max(0,Number(sau.debloque)||0));
-const enregistrer=()=>{ try{ localStorage.setItem(SAUVE_CLE,JSON.stringify(sau)); }catch(e){} };
-try{ if(!localStorage.getItem(SAUVE_CLE)) enregistrer(); }catch(e){}
+sau=normaliserSauve(sau)||{...sauBase,version:SAUVE_VERSION,bindings:normaliserBindings(null)};
+let sauDernier=0,sauEnAttente=null;
+const enregistrer=(force=false)=>{
+  const t=Date.now();
+  if(!force&&t-sauDernier<400){ return; }
+  sauDernier=t;
+  try{
+    const prec=localStorage.getItem(SAUVE_CLE);
+    if(prec&&prec!==sauEnAttente) localStorage.setItem(SAUVE_BAK,prec);
+    const txt=JSON.stringify(sau);
+    localStorage.setItem(SAUVE_CLE,txt);
+    sauEnAttente=txt;
+  }catch(e){}
+};
+try{ if(!localStorage.getItem(SAUVE_CLE)) enregistrer(true); }catch(e){}
 muet=!sau.son;
-const possede=id=>sau.achats.includes(id);
-const prixItem=b=>b.prix+(b.max>1?(sau.niv[b.id]||0)*Math.round(b.prix*.5):0);
+const nivItem=id=>Math.max(0,Math.min(9999,Math.floor(Number(sau.niv[id])||0)));
+const possede=id=>sau.achats.includes(id)||nivItem(id)>0;
+const prixItem=b=>b.prix+(b.infini?nivItem(b.id):(b.max>1?(sau.niv[b.id]||0):0))*Math.round(b.prix*.5);
+function appliquerNiveaux(){
+  if(!P||!L) return;
+  const pvmax=(sau.facile?130:100)+25*nivItem('vie')+(sau.skin&&sau.skin!=='anais'?2*nivItem(sau.skin):0);
+  P.pv=Math.min(pvmax,Math.max(1,P.pv+(pvmax-(P.pvmax||pvmax))));
+  P.pvmax=pvmax;
+  const lumMax=10+4*nivItem('luciole');
+  P.lum=Math.min(lumMax,P.lum+(lumMax-(P.lumMax||lumMax)));
+  P.lumMax=lumMax;
+  L.tigreMax=10+4*nivItem('collier');
+  L.tigreJauge=Math.min(L.tigreMax,Math.max(L.tigreJauge||0,L.tigreMax));
+  L.tigreDuree=2.5+nivItem('collier')+(sau.equipe==='lyre'?1.25*(1+nivItem('lyre')*.15):0);
+  L.tigreRecharge=sau.equipe==='lyre'?Math.max(.5,1.8-nivItem('lyre')*.08):1;
+  P.bouclierCharges=nivItem('bouclier')>0?Math.min(5,1+Math.floor((nivItem('bouclier')-1)/2)):0;
+  if(P.bouclierCharges>0) P.bouclier=true;
+}
 function gagnePieces(n,x,y){
-  let v=Math.max(0,Math.round(n*(possede('bonus-pieces')?1.5:1)));
+  let v=Math.max(0,Math.round(n*(1+.5*nivItem('bonus-pieces'))));
   if(v>0){ sau.pieces+=v; enregistrer(); if(x!==undefined) point('+'+v+' ◇',x,y,'#ffd21f'); }
   return v;
 }
@@ -278,8 +383,8 @@ window.addEventListener('pointermove',e=>{
   ptrTY=(e.clientY/H-.5)*2;
 });
 function onde(x,y,col='#ecc978',r0=10,r1=70,dur=.4,w=4){ ondes.push({x,y,col,r0,r1,v:dur,maxV:dur,w}); }
-const K={g:false,d:false,s:false,l:false,dash:false,tigre:false,attaque:false};
-let sautNeuf=false,lumNeuf=false,dashNeuf=false,tigreNeuf=false,attaqueNeuf=false,der=0,hudT=0,combo=0,comboT=0,manqueT=0;
+const K={g:false,d:false,s:false,l:false,dash:false,tigre:false,attaque:false,bas:false};
+let sautNeuf=false,lumNeuf=false,dashNeuf=false,tigreNeuf=false,attaqueNeuf=false,basNeuf=false,der=0,hudT=0,combo=0,comboT=0,manqueT=0;
 
 function charger(i,cpX){
   niv=i;
@@ -301,9 +406,8 @@ function charger(i,cpX){
     })(),
     murs:(d.murs||[]).map(([x,y,w,h,cle])=>({x:x*T,y:y*T,w:w*T,h:h*T,cle,brise:false})),
     socles:(d.socles||[]).map(([x,y,acc,cle])=>({x:x*T,y:y*T,w:T,h:T,acc,cle,actif:false})),
-    accents:[],pagesPris:0,tigreMax:10+4*(sau.niv.collier||0),tigreJauge:10+4*(sau.niv.collier||0),
-    tigreDuree:2.5+(sau.niv.collier||0)+(sau.equipe==='lyre'?1.25:0),
-    tigreRecharge:sau.equipe==='lyre'?1.8:1,tigreT:0,piecesRamassees:0,cpAuto:{},
+    accents:[],pagesPris:0,tigreMax:10,tigreJauge:10,
+    tigreDuree:2.5,tigreRecharge:1,tigreT:0,piecesRamassees:0,cpAuto:{},
     chutes:d.chutes.map(x=>({x:x*T,y:30,v:0,etat:0,t:0})),
     dards:d.dards.map(([x,y,dir,per,cle])=>({x:x*T,y:y*T+16,dir,per,cle,t:hasard(x)*per,bal:[]})),
     chocs:[],leviers:d.leviers.map(([x,y,cle])=>({x:x*T+16,y:y*T+16,cle,actif:false})),
@@ -319,12 +423,14 @@ function charger(i,cpX){
     L.boss={k:d.boss,x:(d.long-5)*T,y:SOL-cfg.h,w:cfg.w,h:cfg.h,
       pv:cfg.pv,max:cfg.pv,vx:0,vy:0,t:2,etat:'attente',blesse:0,actif:false,mort:false,phrase:'',phase:1};
   }
-  const pvmax=(sau.facile?130:100)+25*(sau.niv.vie||0),lumMax=10+4*(sau.niv.luciole||0);
+  const pvmax=(sau.facile?130:100)+25*nivItem('vie'),lumMax=10+4*nivItem('luciole');
   P={x:40,y:SOL-40,w:18,h:38,vx:0,vy:0,sol:null,dir:1,pv:pvmax,pvmax,
-    inv:0,plume:0,bouclier:possede('bouclier'),encre:0,inverse:0,vitesse:0,aimant:0,lum:lumMax,lumMax,allume:false,
-    double:false,coyote:0,tampon:0,dash:0,dashCD:0,attaqueCD:0,atkT:0,plonge:false,images:[],pas:0,atterri:0};
+    inv:0,plume:0,bouclierCharges:0,bouclier:possede('bouclier'),encre:0,inverse:0,vitesse:0,aimant:0,lum:lumMax,lumMax,allume:false,
+    double:false,coyote:0,tampon:0,dash:0,dashCD:0,attaqueCD:0,atkT:0,atkBas:0,plonge:false,images:[],pas:0,atterri:0,
+    wall:0,glisse:0,griffe:0,griffeDir:0,attente:0,attenteDir:0};
   if(cpX){ P.x=P.sur=cpX; P.y=SOL-60; cam=Math.max(0,cpX-VW*.4); }
   else { P.sur=40; cam=0; }
+  appliquerNiveaux();
   parts=[]; textes=[]; flashes=[]; ondes=[]; combo=0; comboT=0; manqueT=0;
   majHud(true);
   if(d.tome===2&&i===4) setTimeout(()=>{ if(ecran==='jeu'&&niv===i) toast('🐯 Touche T pour invoquer le Tigre Blanc !'); },900);
@@ -343,13 +449,72 @@ function eclat(x,y,col,n=14,vit=1){ for(let i=0;i<n;i++){ const a=Math.random()*
 function poussiere(x,y,n=5){ for(let i=0;i<n;i++) parts.push({x,y,vx:rand(-60,60),vy:rand(-45,-10),v:rand(.25,.5),col:'#ffffff55',r:rand(2,4)}); }
 function secouer(f){ if(sau.secousse) secousse=Math.max(secousse,f); }
 function point(lbl,x,y,col=J){ textes.push({t:lbl,x,y,v:1.2,col}); }
-function ajouteScore(n){ const v=Math.round(n*(possede('bonus-score')?1.25:1)); score+=v; combo=n>=100?combo+1:combo; comboT=2.5; }
+function ajouteScore(n){ const v=Math.round(n*(1+.25*nivItem('bonus-score'))*(1+.05*nivItem(sau.skin))); score+=v; combo=n>=100?combo+1:combo; comboT=2.5; }
+
+/* ---------- Hollow Knight : taillade (haut / avant / bas), griffes murales, garde ---------- */
+function blesserEnnemi(e,recul){
+  if(!e||e.mort) return;
+  if(recul){ e.recul=Math.max(e.recul||0,.18); e.vxRecul=(e.dir||1)*190; }
+  e.pv=(e.pv??(e.boss?1:2))-(1+Math.floor(nivItem(sau.equipe)/4));
+  if(e.pv>0){ e.blesse=.18; bip(260,.08,'square',.05,180); eclat(e.x+22,e.y,'#ffe9a8',8,.8); return; }
+  e.mort=true;
+  P.vy=-440; P.double=true; ajouteScore(100+combo*20); gagnePieces(25,e.x+22,e.y-8);
+  onde(e.x+22,e.y+10,J,8,56,.34,3.5); eclat(e.x+22,e.y,J,18); point('INCONSCIENT !',e.x,e.y-8);
+  bip(200,.15,'square',.07,500); secouer(.15); gel=Math.max(gel,.045);
+}
+function taillade(dirX,dirY){
+  if(P.attaqueCD>0) return;
+  P.attaqueCD=.32; P.atkT=.2; P.atkBas=dirY>0?1:0;
+  const ox=P.x+9+dirX*22, oy=P.y+19+dirY*22;
+  onde(ox,oy,dirX?'#bff0f5':'#ffefc4',10,50,.24,3.2);
+  bip(dirX?520:460,.1,'triangle',.05,dirX?300:720);
+  let touche=false;
+  L.ennemis.forEach(e=>{
+    if(e.mort) return;
+    const cx=e.x+22, cy=e.y+11, dx=Math.abs(cx-(P.x+9)), dy=Math.abs(cy-(P.y+19));
+    const ok=dirX?(dx<58&&dy<28):dirY>0?(dx<28&&cy>P.y+16&&cy<P.y+92):(dx<28&&cy<P.y+24&&cy>P.y-58);
+    if(ok){ blesserEnnemi(e,true); touche=true; }
+  });
+  L.proj.forEach(q=>{
+    if(q.arme||q.fini) return;
+    if(Math.abs(q.x-(P.x+9))<54&&Math.abs(q.y-(P.y+19))<54&&(!dirX||Math.sign(q.x-(P.x+9))===Math.sign(dirX))){
+      q.fini=true; touche=true; eclat(q.x,q.y,'#fff',10,.9); bip(680,.07,'triangle',.04,1200);
+    }
+  });
+  L.leviers.forEach(v=>{
+    if(v.actif) return;
+    const cx=v.x-P.x-9, cy=v.y-P.y-19;
+    if(Math.abs(cx)<56&&Math.abs(cy)<46&&(!dirX||Math.sign(cx)===Math.sign(dirX))){
+      v.actif=true; L.leviersActifs++;
+      L.portes.forEach(o=>{ if(o.cle===v.cle) o.actif=true; });
+      gagnePieces(30,v.x,v.y-14); eclat(v.x,v.y,'#79d5ff',20); bip(240,.25,'square',.06,480);
+      toast('🔓 Piège désamorcé !','bonus'); secouer(.15); touche=true;
+    }
+  });
+  if(L.boss&&L.boss.actif&&!L.boss.mort&&L.boss.blesse<=0){
+    const b=L.boss, cx=b.x+b.w/2, cy=b.y+b.h/2, dx=cx-(P.x+9), dy=cy-(P.y+19);
+    const ok=dirX?(Math.abs(dx)<b.w/2+56&&Math.abs(dy)<b.h/2+24&&Math.sign(dx)===Math.sign(dirX)):(dirY>0?(Math.abs(dx)<34&&dy>0&&dy<b.h/2+88):(Math.abs(dx)<34&&dy<0&&-dy<b.h/2+58));
+    if(ok){ blesserBoss(b,dirX?Math.sign(dirX):-P.dir); touche=true; }
+  }
+  if(touche){
+    P.double=true;
+    if(dirX){ P.vx=-dirX*230; P.vy=Math.min(P.vy,-60); }
+    else if(dirY>0){ P.vy=-560; P.vx*=.4; }
+    else { P.vy=Math.max(P.vy,40); }
+  }
+}
 
 function blesser(q,recul){
   if(P.inv>0||ecran!=='jeu'||L.gagne) return;
   P.inv=1.35; secouer(.3); flashes.push({a:.28,col:'#ff3a2a'});
+  P.glisse=0; P.griffe=0; P.attente=0;
   L.degats+=q; combo=0;
-  if(P.bouclier){ P.bouclier=false; dire('Bouclier brisé !',P.x,P.y-20); bip(300,.2,'sawtooth'); toast('🛡️ Bouclier brisé','malus'); return; }
+  if(P.bouclier){
+    P.bouclierCharges=Math.max(0,(P.bouclierCharges||1)-1);
+    P.bouclier=P.bouclierCharges>0;
+    dire(P.bouclier?'Bouclier fissuré !':'Bouclier brisé !',P.x,P.y-20);
+    bip(300,.2,'sawtooth'); toast(P.bouclier?'🛡️ Bouclier fissuré':'🛡️ Bouclier brisé','malus'); return;
+  }
   P.pv-=q; bip(180,.25,'sawtooth',.08,60);
   if(recul){ P.vy=-320; P.vx=-P.dir*170; }
   point('-'+q,P.x+9,P.y-4,'#ff7d63');
@@ -362,7 +527,10 @@ function maj(dt){
   if(P.atkT>0) P.atkT=Math.max(0,P.atkT-dt);
   if(attaqueNeuf){
     attaqueNeuf=false;
-    if(sau.equipe==='pinceau'&&P.attaqueCD<=0){
+    const dirY=basNeuf||K.bas?1:0;
+    basNeuf=false;
+    if(dirY>0&&P.attaqueCD<=0) taillade(0,1);
+    else if(sau.equipe==='pinceau'&&P.attaqueCD<=0){
       P.attaqueCD=1.1; P.atkT=.26;
       L.proj.push({x:P.x+9+P.dir*18,y:P.y+19,vx:P.dir*440,vy:0,m:'—',arme:true});
       onde(P.x+9+P.dir*16,P.y+19,'#9ce2ee',6,36,.28,3);
@@ -382,6 +550,19 @@ function maj(dt){
   }
   if(sau.equipe==='gomme') L.proj=L.proj.filter(q=>!(Math.hypot(q.x-(P.x+9),q.y-(P.y+19))<58));
   P.plonge=sau.equipe==='plume'&&!P.sol&&K.s&&P.vy>60;
+  if(P.wall>0&&!P.sol){
+    if(K.s&&P.griffe<=0&&P.attente<=0&&P.glisse<=0){
+      P.vy=Math.max(P.vy,P.glisse>0?720:-115);
+      if(P.vy>0){ P.glisse=.1; P.vx=0; if(Math.random()<.4) poussiere(P.x+9,P.y+P.h,1); }
+    }
+    P.griffe=Math.max(0,P.griffe-dt);
+    if(P.griffe<=0){
+      if(K.s){ P.vy=Math.min(P.vy,-560); P.vx=-P.wall*430; P.glisse=0; P.griffe=.24; P.double=true; P.attente=.14; P.attenteDir=(P.wall>0?1:-1);
+        eclat(P.x+9-P.wall*10,P.y+19,'#bfe9ff',12,.8); bip(430,.12,'square',.045,760); secouer(.08); }
+      else if(P.glisse<=0){ P.glisse=1.2; P.vy=Math.max(P.vy,0); P.vx=-P.wall*280; P.double=true; bip(340,.08,'triangle',.03,220); }
+    }
+  } else { P.griffe=0; P.glisse=Math.max(0,P.glisse-dt); }
+  if(P.attente>0){ P.attente-=dt; if(P.attente<=0) P.dir=P.attenteDir||P.dir; }
   if(tigreNeuf){
     tigreNeuf=false;
     if(L.tigreT<=0&&L.tigreJauge>=3){
@@ -511,8 +692,11 @@ function maj(dt){
   } else P.lum=Math.min(P.lumMax,P.lum+dt*.9);
 
   if(possede('bonus-reprise')){
-    const prog=P.x/(d.long*T);
-    [0.3,0.6].forEach((p,k)=>{ if(prog>=p&&!L.cpAuto[k]){ L.cpAuto[k]=1; P.sur=P.x; P.bouclier=possede('bouclier'); toast('🧵 Fil d’Ariane : chemin marqué','bonus'); } });
+    const prog=P.x/(d.long*T),n=1+2*nivItem('bonus-reprise');
+    for(let k=0;k<n;k++){
+      const p=(k+1)/(n+1);
+      if(prog>=p&&!L.cpAuto[k]){ L.cpAuto[k]=1; P.sur=P.x; P.bouclier=P.bouclierCharges>0; toast('🧵 Fil d’Ariane : chemin marqué','bonus'); }
+    }
   }
 
   L.lanternes.forEach(a=>{
@@ -593,19 +777,19 @@ function maj(dt){
     let ox=o.x,oy=o.y+Math.sin(temps*3+o.phase)*4;
     if((o.k==='t'||o.k==='c'||o.k==='etoile'||o.k==='accent'||o.k==='page'||o.k==='piece')&&(P.aimant>0||possede('aimant'))){
       const dd=Math.hypot(P.x+9-ox,P.y+19-oy);
-      if(dd<(possede('aimant')?150:160)){ ox+=(P.x+9-ox)*.12; oy+=(P.y+19-oy)*.12; }
+      if(dd<Math.min(340,(P.aimant>0?160:150)+25*nivItem('aimant'))){ ox+=(P.x+9-ox)*.12; oy+=(P.y+19-oy)*.12; }
     }
     if(Math.hypot(P.x+9-ox,P.y+19-oy)<20||touche(P,ox-12,oy-12,24,24)){
       o.pris=true;
       const malus=o.k==='piege'||o.k==='encre'||o.k==='inverse';
       eclat(ox,oy,o.k==='piece'?'#ffd21f':malus?'#888':J,16); bip(700,.15,'triangle',.08,1300);
       if(o.k==='piece'){ L.piecesRamassees++; gagnePieces(10,ox,oy-8); }
-      else if(o.k==='t'){ L.trema++; ajouteScore(500); gagnePieces(possede('bonus-trema')?100:50,ox,oy-10); onde(ox,oy,'#ffefc4',8,56,.42,3.5); dire('Tréma '+L.trema+'/'+L.total+' !'); toast('¨ Tréma '+L.trema+'/'+L.total,'bonus'); }
+      else if(o.k==='t'){ L.trema++; ajouteScore(500); gagnePieces(50*(1+nivItem('bonus-trema')),ox,oy-10); onde(ox,oy,'#ffefc4',8,56,.42,3.5); dire('Tréma '+L.trema+'/'+L.total+' !'); toast('¨ Tréma '+L.trema+'/'+L.total,'bonus'); }
       else if(o.k==='c'){ ajouteScore(200); gagnePieces(15,ox,oy); point('+200',ox,oy); }
       else if(o.k==='etoile'){ L.etoilePris=true; ajouteScore(1000); gagnePieces(200,ox,oy-10); onde(ox,oy,'#fff4cc',12,86,.52,4); eclat(ox,oy,'#fff',36,1.4); toast('⭐ Étoile secrète ! (+1000)','bonus'); bip(900,.4,'sine',.07,1600); }
       else if(o.k==='coeur'){ P.pv=Math.min(P.pvmax,P.pv+35); dire('+ vie'); toast('❤ +35 vie','bonus'); }
       else if(o.k==='plume'){ P.plume=20; toast('🪶 Double saut 20 s','bonus'); }
-      else if(o.k==='bouclier'){ P.bouclier=true; toast('🛡️ Bouclier','bonus'); }
+      else if(o.k==='bouclier'){ P.bouclier=P.bouclierCharges>0; toast('🛡️ Bouclier','bonus'); }
       else if(o.k==='pollen'){ P.lum=P.lumMax; toast('🌼 Luciole rechargée','bonus'); }
       else if(o.k==='vitesse'){ P.vitesse=12; toast('⚡ Élan renforcé','bonus'); }
       else if(o.k==='aimant'){ P.aimant=14; toast('🧲 Aimant à trémas','bonus'); }
@@ -624,7 +808,7 @@ function maj(dt){
   L.drapeaux.forEach(f=>{
     if(!f.pris&&P.x>f.x){
       f.pris=true; P.cp=f.x; P.pv=Math.min(P.pvmax,P.pv+15); P.lum=Math.max(P.lum,Math.min(P.lumMax,6));
-      if(possede('bouclier')) P.bouclier=true;
+      if(P.bouclierCharges>0) P.bouclier=true;
       eclat(f.x+16,SOL-40,J,22); bip(520,.3,'triangle',.08,1040); toast('🚩 Point de sauvegarde');
     }
   });
@@ -648,7 +832,8 @@ function maj(dt){
 }
 
 function blesserBoss(b,vers){
-  b.pv--; b.blesse=1; ajouteScore(300); gagnePieces(sau.equipe==='lyre'?60:35,b.x+b.w/2,b.y); secouer(.35); gel=.06;
+  b.pv-=1+Math.floor(nivItem(sau.equipe)/3); b.blesse=1; ajouteScore(300);
+  gagnePieces((sau.equipe==='lyre'?60:35)*(1+.2*nivItem('lyre')),b.x+b.w/2,b.y); secouer(.35); gel=.06;
   onde(b.x+b.w/2,b.y+b.h/2,J,14,96,.44,5);
   eclat(b.x+b.w/2,b.y,J,28,1.3); point('INCONSCIENT !',b.x,b.y-10);
   bip(150,.3,'square',.1,600);
@@ -864,8 +1049,8 @@ function ouvrirJournal(depuisMenu=false){
 function acheter(id){
   const b=BOUTIQUE.find(x=>x.id===id);
   if(!b) return;
-  const lvl=b.max>1?(sau.niv[b.id]||0):(possede(id)?1:0);
-  if(lvl>=b.max){
+  const lvl=b.infini?nivItem(id):(b.max>1?(sau.niv[id]||0):(possede(id)?1:0));
+  if(!b.infini&&lvl>=b.max){
     if(b.cat==='armes'){
       sau.equipe=id; enregistrer(); bip(660,.15,'sine',.05);
       toast('⚔ '+b.nom+' équipée','bonus'); boutique();
@@ -878,21 +1063,17 @@ function acheter(id){
   const prix=prixItem(b);
   if(sau.pieces<prix){ toast('◇ Il manque '+(prix-sau.pieces)+' pièces','malus'); bip(180,.2,'sawtooth'); return; }
   sau.pieces-=prix;
-  if(b.max>1){
-    sau.niv[b.id]=(sau.niv[b.id]||0)+1;
-    if(sau.niv[b.id]>=b.max) sau.achats.push(id);
-  } else sau.achats.push(id);
+  if(b.infini||b.max>1){
+    sau.niv[id]=nivItem(id)+1;
+    if(!b.infini&&sau.niv[id]>=b.max) sau.achats.push(id);
+  }
+  if(!sau.achats.includes(id)) sau.achats.push(id);
   if(b.cat==='armes') sau.equipe=id;
   if(b.cat==='persos') sau.skin=id;
-  if(P){
-    if(id==='vie'){ P.pvmax+=25; P.pv+=25; }
-    if(id==='luciole'){ P.lumMax+=4; P.lum+=4; }
-    if(id==='collier'){ L.tigreMax+=4; L.tigreJauge+=4; L.tigreDuree+=1; }
-    if(id==='lyre'){ L.tigreDuree+=1.25; L.tigreRecharge=1.8; }
-    if(id==='bouclier') P.bouclier=true;
-  }
+  appliquerNiveaux();
+  if(P) majHud(true);
   enregistrer(); bip(880,.22,'triangle',.06,1320);
-  toast('◇ '+b.nom+(b.max>1?' · niv. '+sau.niv[b.id]:b.cat==='persos'?' débloquée et équipée !':' acquis !'),'bonus');
+  toast('◇ '+b.nom+(b.infini?' · niv. '+sau.niv[id]:b.max>1?' · niv. '+sau.niv[id]:b.cat==='persos'?' débloquée et équipée !':' acquis !'),'bonus');
   boutique();
 }
 let ongletB='armes',boutiqueRetour='titre',apercuTick=0;
@@ -902,21 +1083,21 @@ function boutique(){
   const liste=BOUTIQUE.filter(b=>b.cat===ongletB);
   const infoPersos=ongletB==='persos'?'<div class="qbloc persos-info"><p>✦ Choisis le personnage que tu incarnes en jeu et sur l’écran titre. Tes armes et pouvoirs restent actifs avec tous les personnages !</p></div>':'';
   $('boutique-contenu').innerHTML=infoPersos+liste.map(b=>{
-    const lvl=b.max>1?(sau.niv[b.id]||0):(possede(b.id)?1:0);
+    const lvl=b.infini?nivItem(b.id):(b.max>1?(sau.niv[b.id]||0):(possede(b.id)?1:0));
     const prix=prixItem(b);
     const equipe=b.cat==='persos'?sau.skin===b.id:sau.equipe===b.id;
-    const max=lvl>=b.max;
+    const max=!b.infini&&lvl>=b.max;
     const act='max'+(equipe?' equipe':'');
     let etat;
-    if(equipe) etat='Équipée ✓';
-    else if((b.cat==='armes'||b.cat==='persos')&&max) etat='Équiper';
+    if(equipe&&!b.infini) etat='Équipée ✓';
+    else if((b.cat==='armes'||b.cat==='persos')&&possede(b.id)) etat='Équiper';
     else if(max) etat='Au maximum ✓';
-    else etat='◇ '+prix;
-    const desact=(equipe||(max&&b.cat!=='armes'&&b.cat!=='persos'))?'disabled':'';
+    else etat='◇ '+prix+(b.infini?' · niv. '+(lvl+1):'');
+    const desact=(equipe&&!b.infini)||(max&&b.cat!=='armes'&&b.cat!=='persos')?'disabled':'';
     if(b.cat==='persos'){
-      return `<div class="qbloc persos-carte ${act}"><canvas class="skin-apercu" width="104" height="104" data-apercu="${b.id}" aria-hidden="true"></canvas><div class="persos-txt"><h3>${b.nom}</h3><p>${b.desc}</p><button class="boutique-acheter" data-acheter="${b.id}" ${desact}>${etat}</button></div></div>`;
+      return `<div class="qbloc persos-carte ${act}"><canvas class="skin-apercu" width="104" height="104" data-apercu="${b.id}" aria-hidden="true"></canvas><div class="persos-txt"><h3>${b.nom}${b.infini?' <small>niv. '+lvl+' · ∞</small>':''}</h3><p>${b.desc}</p><button class="boutique-acheter" data-acheter="${b.id}" ${desact}>${etat}</button></div></div>`;
     }
-    return `<div class="qbloc ${act}"><h3>${b.nom}${b.max>1?' <small>niv. '+lvl+'/'+b.max+'</small>':''}</h3><p>${b.desc}</p><button class="boutique-acheter" data-acheter="${b.id}" ${desact}>${etat}</button></div>`;
+    return `<div class="qbloc ${act}"><h3>${b.nom}${b.infini?' <small>niv. '+lvl+' · ∞</small>':b.max>1?' <small>niv. '+lvl+'/'+b.max+'</small>':''}</h3><p>${b.desc}</p><button class="boutique-acheter" data-acheter="${b.id}" ${desact}>${etat}</button></div>`;
   }).join('');
   majApercuBoutique(true);
 }

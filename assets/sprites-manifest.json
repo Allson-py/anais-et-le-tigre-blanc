@@ -1,0 +1,281 @@
+{
+  "shinobi-roux": {
+    "path": "shinobi-roux.png",
+    "cellW": 146,
+    "cellH": 174,
+    "ax": 73,
+    "ay": 172,
+    "corps": 170,
+    "anims": {
+      "idle": {
+        "row": 0,
+        "n": 6,
+        "fps": 8
+      },
+      "run": {
+        "row": 1,
+        "n": 8,
+        "fps": 8
+      },
+      "jump": {
+        "row": 2,
+        "n": 6,
+        "fps": 8
+      },
+      "attack": {
+        "row": 3,
+        "n": 6,
+        "fps": 8
+      }
+    },
+    "fps": 8
+  },
+  "shinobi-faux": {
+    "path": "shinobi-faux.png",
+    "cellW": 184,
+    "cellH": 172,
+    "ax": 92,
+    "ay": 170,
+    "corps": 168,
+    "anims": {
+      "idle": {
+        "row": 0,
+        "n": 6,
+        "fps": 8
+      },
+      "run": {
+        "row": 1,
+        "n": 8,
+        "fps": 8
+      },
+      "jump": {
+        "row": 2,
+        "n": 7,
+        "fps": 8
+      },
+      "attack": {
+        "row": 3,
+        "n": 7,
+        "fps": 8
+      }
+    },
+    "fps": 8
+  },
+  "shinobi-samourai": {
+    "path": "shinobi-samourai.png",
+    "cellW": 184,
+    "cellH": 172,
+    "ax": 92,
+    "ay": 170,
+    "corps": 168,
+    "anims": {
+      "idle": {
+        "row": 0,
+        "n": 6,
+        "fps": 8
+      },
+      "run": {
+        "row": 1,
+        "n": 8,
+        "fps": 8
+      },
+      "jump": {
+        "row": 2,
+        "n": 7,
+        "fps": 8
+      },
+      "attack": {
+        "row": 3,
+        "n": 4,
+        "fps": 8
+      }
+    },
+    "fps": 8
+  },
+  "tigre-blanc": {
+    "path": "tigre-blanc.png",
+    "cellW": 152,
+    "cellH": 142,
+    "ax": 76,
+    "ay": 140,
+    "corps": 138,
+    "anims": {
+      "idle": {
+        "row": 0,
+        "n": 7,
+        "fps": 10
+      },
+      "run": {
+        "row": 1,
+        "n": 7,
+        "fps": 10
+      },
+      "jump": {
+        "row": 2,
+        "n": 8,
+        "fps": 10
+      },
+      "attack": {
+        "row": 3,
+        "n": 5,
+        "fps": 10
+      }
+    },
+    "fps": 10
+  },
+  "tigre-boss": {
+    "path": "tigre-boss.png",
+    "cellW": 152,
+    "cellH": 142,
+    "ax": 76,
+    "ay": 140,
+    "corps": 138,
+    "anims": {
+      "idle": {
+        "row": 0,
+        "n": 7,
+        "fps": 10
+      },
+      "run": {
+        "row": 1,
+        "n": 7,
+        "fps": 10
+      },
+      "jump": {
+        "row": 2,
+        "n": 8,
+        "fps": 10
+      },
+      "attack": {
+        "row": 3,
+        "n": 5,
+        "fps": 10
+      }
+    },
+    "fps": 10
+  },
+  "boss-gomme": {
+    "path": "boss-gomme.png",
+    "cellW": 284,
+    "cellH": 164,
+    "ax": 142,
+    "ay": 162,
+    "corps": 160,
+    "anims": {
+      "idle": {
+        "row": 0,
+        "n": 6,
+        "fps": 7
+      },
+      "run": {
+        "row": 1,
+        "n": 6,
+        "fps": 7
+      },
+      "attack": {
+        "row": 2,
+        "n": 5,
+        "fps": 7
+      },
+      "hurt": {
+        "row": 3,
+        "n": 2,
+        "fps": 7
+      }
+    },
+    "fps": 7
+  },
+  "boss-gomme-censeure": {
+    "path": "boss-gomme-censeure.png",
+    "cellW": 292,
+    "cellH": 204,
+    "ax": 146,
+    "ay": 202,
+    "corps": 200,
+    "anims": {
+      "idle": {
+        "row": 0,
+        "n": 5,
+        "fps": 7
+      },
+      "run": {
+        "row": 1,
+        "n": 5,
+        "fps": 7
+      },
+      "attack": {
+        "row": 2,
+        "n": 5,
+        "fps": 7
+      },
+      "hurt": {
+        "row": 3,
+        "n": 2,
+        "fps": 7
+      }
+    },
+    "fps": 7
+  },
+  "boss-correcteur": {
+    "path": "boss-correcteur.png",
+    "cellW": 292,
+    "cellH": 204,
+    "ax": 146,
+    "ay": 202,
+    "corps": 200,
+    "anims": {
+      "idle": {
+        "row": 0,
+        "n": 6,
+        "fps": 7
+      },
+      "run": {
+        "row": 1,
+        "n": 5,
+        "fps": 7
+      },
+      "attack": {
+        "row": 2,
+        "n": 5,
+        "fps": 7
+      },
+      "hurt": {
+        "row": 3,
+        "n": 2,
+        "fps": 7
+      }
+    },
+    "fps": 7
+  },
+  "boss-effaceur": {
+    "path": "boss-effaceur.png",
+    "cellW": 268,
+    "cellH": 136,
+    "ax": 134,
+    "ay": 134,
+    "corps": 132,
+    "anims": {
+      "idle": {
+        "row": 0,
+        "n": 3,
+        "fps": 7
+      },
+      "run": {
+        "row": 1,
+        "n": 6,
+        "fps": 7
+      },
+      "attack": {
+        "row": 2,
+        "n": 6,
+        "fps": 7
+      },
+      "hurt": {
+        "row": 3,
+        "n": 2,
+        "fps": 7
+      }
+    },
+    "fps": 7
+  }
+}
