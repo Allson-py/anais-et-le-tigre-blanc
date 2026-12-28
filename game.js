@@ -1,4 +1,4 @@
-import { Rendu2D, calculerVue } from './renderer2d.js';
+import { Rendu2D, calculerVue, dessinerApercuPersonnage } from './renderer2d.js';
 
 (() => {
 'use strict';
@@ -234,11 +234,15 @@ const BOUTIQUE=[
   {id:'bonus-pieces',cat:'bonus',nom:'Bourse dorée',prix:90,max:1,desc:'+50 % de pièces partout.'},
   {id:'bonus-score',cat:'bonus',nom:'Étoile filante',prix:110,max:1,desc:'+25 % de score partout.'},
   {id:'bonus-trema',cat:'bonus',nom:'Tréma guide',prix:140,max:1,desc:'Chaque tréma rapporte le double de pièces.'},
-  {id:'bonus-reprise',cat:'bonus',nom:'Fil d’Ariane',prix:160,max:1,desc:'Drapeau automatique à 30 % et 60 % du niveau.'}
+  {id:'bonus-reprise',cat:'bonus',nom:'Fil d’Ariane',prix:160,max:1,desc:'Drapeau automatique à 30 % et 60 % du niveau.'},
+  {id:'anais',cat:'persos',nom:'Anaïs (d’origine)',prix:0,max:1,desc:'Le personnage dessiné d’origine, fidèle au conte.'},
+  {id:'skin-bronze',cat:'persos',nom:'Valkyrie du Bronze',prix:250,max:1,desc:'Armure de bronze patiné et casque de guerrière nordique. Sprite animé complet !'},
+  {id:'skin-destin',cat:'persos',nom:'Ailes du Destin',prix:400,max:1,desc:'Armure sombre et coiffe ailée : une valkyrie rapide et élégante.'},
+  {id:'skin-foret',cat:'persos',nom:'Gardienne Sylvestre',prix:550,max:1,desc:'Armure aux tons naturels, protectrice de la forêt enchantée.'}
 ];
 const SAUVE_CLE='anais-save-v3',SAUVE_ANCIENNE='anais-save-v2';
 let sau={
-  debloque:0,scores:[],etoiles:[],pages:[],pieces:0,achats:['craie'],equipe:'craie',niv:{},
+  debloque:0,scores:[],etoiles:[],pages:[],pieces:0,achats:['craie','anais'],equipe:'craie',skin:'anais',niv:{},
   son:true,secousse:true,pad:-1,facile:false,sansPieges:false
 };
 try{
@@ -249,10 +253,11 @@ sau.scores=Array.from({length:NIVEAUX.length},(_,i)=>Number(sau.scores?.[i])||0)
 sau.etoiles=Array.from({length:NIVEAUX.length},(_,i)=>Number(sau.etoiles?.[i])||0);
 sau.pages=Array.isArray(sau.pages)?sau.pages.filter(p=>Number.isInteger(p)&&p>=0&&p<5):[];
 sau.pieces=Math.max(0,Number(sau.pieces)||0);
-sau.achats=Array.isArray(sau.achats)?[...new Set(['craie',...sau.achats.filter(id=>BOUTIQUE.some(b=>b.id===id))])]:['craie'];
+sau.achats=Array.isArray(sau.achats)?[...new Set(['craie','anais',...sau.achats.filter(id=>BOUTIQUE.some(b=>b.id===id))])]:['craie','anais'];
 sau.niv=sau.niv&&typeof sau.niv==='object'?sau.niv:{};
 for(const b of BOUTIQUE) if(b.max>1) sau.niv[b.id]=Math.min(b.max,Math.max(0,Number(sau.niv[b.id])||0));
 if(!sau.achats.includes(sau.equipe)) sau.equipe='craie';
+if(!sau.achats.includes(sau.skin)||!BOUTIQUE.some(b=>b.id===sau.skin&&b.cat==='persos')) sau.skin='anais';
 sau.debloque=Math.min(NIVEAUX.length-1,Math.max(0,Number(sau.debloque)||0));
 const enregistrer=()=>{ try{ localStorage.setItem(SAUVE_CLE,JSON.stringify(sau)); }catch(e){} };
 try{ if(!localStorage.getItem(SAUVE_CLE)) enregistrer(); }catch(e){}
@@ -742,7 +747,7 @@ function dessinJeu(){
   X.setTransform(1,0,0,1,0,0);
   X.clearRect(0,0,C.width,C.height);
   X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
-  Rendu.dessinerJeu(X,{L,P,cam,temps,largeur:VW,hauteur:VH,oy:OY,arme:sau.equipe,atkProgress:P.atkT>0?1-P.atkT/.26:0,ondes});
+  Rendu.dessinerJeu(X,{L,P,cam,temps,largeur:VW,hauteur:VH,oy:OY,arme:sau.equipe,skin:sau.skin,atkProgress:P.atkT>0?1-P.atkT/.26:0,ondes});
 
   if(L.d.noir){
     N.setTransform(1,0,0,1,0,0);
@@ -864,6 +869,9 @@ function acheter(id){
     if(b.cat==='armes'){
       sau.equipe=id; enregistrer(); bip(660,.15,'sine',.05);
       toast('⚔ '+b.nom+' équipée','bonus'); boutique();
+    }else if(b.cat==='persos'){
+      sau.skin=id; enregistrer(); bip(660,.15,'sine',.05);
+      toast('✦ '+b.nom+' équipée','bonus'); boutique();
     }
     return;
   }
@@ -875,6 +883,7 @@ function acheter(id){
     if(sau.niv[b.id]>=b.max) sau.achats.push(id);
   } else sau.achats.push(id);
   if(b.cat==='armes') sau.equipe=id;
+  if(b.cat==='persos') sau.skin=id;
   if(P){
     if(id==='vie'){ P.pvmax+=25; P.pv+=25; }
     if(id==='luciole'){ P.lumMax+=4; P.lum+=4; }
@@ -883,27 +892,41 @@ function acheter(id){
     if(id==='bouclier') P.bouclier=true;
   }
   enregistrer(); bip(880,.22,'triangle',.06,1320);
-  toast('◇ '+b.nom+(b.max>1?' · niv. '+sau.niv[b.id]:' acquis !'),'bonus');
+  toast('◇ '+b.nom+(b.max>1?' · niv. '+sau.niv[b.id]:b.cat==='persos'?' débloquée et équipée !':' acquis !'),'bonus');
   boutique();
 }
-let ongletB='armes',boutiqueRetour='titre';
+let ongletB='armes',boutiqueRetour='titre',apercuTick=0;
 function boutique(){
   $('pieces-boutique').textContent='◇ '+sau.pieces+' pièces';
   document.querySelectorAll('#onglets-boutique button').forEach(b=>b.classList.toggle('actif',b.dataset.onglet===ongletB));
   const liste=BOUTIQUE.filter(b=>b.cat===ongletB);
-  $('boutique-contenu').innerHTML=liste.map(b=>{
+  const infoPersos=ongletB==='persos'?'<div class="qbloc persos-info"><p>✦ Choisis le personnage que tu incarnes en jeu et sur l’écran titre. Tes armes et pouvoirs restent actifs avec tous les personnages !</p></div>':'';
+  $('boutique-contenu').innerHTML=infoPersos+liste.map(b=>{
     const lvl=b.max>1?(sau.niv[b.id]||0):(possede(b.id)?1:0);
     const prix=prixItem(b);
-    const equipe=sau.equipe===b.id;
+    const equipe=b.cat==='persos'?sau.skin===b.id:sau.equipe===b.id;
     const max=lvl>=b.max;
     const act='max'+(equipe?' equipe':'');
     let etat;
     if(equipe) etat='Équipée ✓';
-    else if(b.cat==='armes'&&max) etat='Équiper';
+    else if((b.cat==='armes'||b.cat==='persos')&&max) etat='Équiper';
     else if(max) etat='Au maximum ✓';
     else etat='◇ '+prix;
-    return `<div class="qbloc ${act}"><h3>${b.nom}${b.max>1?' <small>niv. '+lvl+'/'+b.max+'</small>':''}</h3><p>${b.desc}</p><button class="boutique-acheter" data-acheter="${b.id}" ${equipe||(max&&b.cat!=='armes')?'disabled':''}>${etat}</button></div>`;
+    const desact=(equipe||(max&&b.cat!=='armes'&&b.cat!=='persos'))?'disabled':'';
+    if(b.cat==='persos'){
+      return `<div class="qbloc persos-carte ${act}"><canvas class="skin-apercu" width="104" height="104" data-apercu="${b.id}" aria-hidden="true"></canvas><div class="persos-txt"><h3>${b.nom}</h3><p>${b.desc}</p><button class="boutique-acheter" data-acheter="${b.id}" ${desact}>${etat}</button></div></div>`;
+    }
+    return `<div class="qbloc ${act}"><h3>${b.nom}${b.max>1?' <small>niv. '+lvl+'/'+b.max+'</small>':''}</h3><p>${b.desc}</p><button class="boutique-acheter" data-acheter="${b.id}" ${desact}>${etat}</button></div>`;
   }).join('');
+  majApercuBoutique(true);
+}
+function majApercuBoutique(force=false){
+  if(ecran!=='boutique'||ongletB!=='persos') return;
+  apercuTick-=1/60;
+  if(!force&&apercuTick>0) return;
+  apercuTick=0.08;
+  const t=performance.now()/1000;
+  document.querySelectorAll('#boutique-contenu .skin-apercu').forEach(c=>dessinerApercuPersonnage(c,c.dataset.apercu,t,sau.equipe));
 }
 document.querySelectorAll('#onglets-boutique button').forEach(b=>{
   b.onclick=()=>{ ongletB=b.dataset.onglet; boutique(); bip(520,.08,'sine',.03); };
@@ -1104,7 +1127,7 @@ function titre(){
   ecran='menu';
 }
 function aide(){
-  menu('<h2>Comment jouer</h2><div class="basique"><div><b>◀ ▶ / A D</b><br>Courir et se faufiler</div><div><b>⤒ / Espace / W</b><br>Sauter (maintenir = plus haut)</div><div><b>💡 / L / E</b><br>Luciole : 10 s max, puis recharge</div><div><b>⚡ / Maj / K</b><br>Élan rapide pour franchir les pièges</div><div><b>Sauter sur les ennemis</b><br>Écrase les « inconscients » et les boss</div><div><b>🏮 & 🔓</b><br>Allume les lanternes et active les leviers</div><div><b>🐯 / T</b><br>Invoque le Tigre Blanc : brise les murs d’encre et repousse les gardes</div><div><b>F / ⚔</b><br>Utilise l’arme achetée en boutique (Pinceau, Gomme…)</div><div><b>¨ ´ ˆ & 📖</b><br>Ramasse les accents, pose-les sur les socles et retrouve les 5 carnets</div></div><p class="sous">Ramasse les pièces ◇ pour acheter armes, pouvoirs et bonus dans la boutique. Le papillon montre le prochain objectif. Clavier : Échap pour la pause.</p>',[['Retour',titre,'s']],false,true);
+  menu('<h2>Comment jouer</h2><div class="basique"><div><b>◀ ▶ / A D</b><br>Courir et se faufiler</div><div><b>⤒ / Espace / W</b><br>Sauter (maintenir = plus haut)</div><div><b>💡 / L / E</b><br>Luciole : 10 s max, puis recharge</div><div><b>⚡ / Maj / K</b><br>Élan rapide pour franchir les pièges</div><div><b>Sauter sur les ennemis</b><br>Écrase les « inconscients » et les boss</div><div><b>🏮 & 🔓</b><br>Allume les lanternes et active les leviers</div><div><b>🐯 / T</b><br>Invoque le Tigre Blanc : brise les murs d’encre et repousse les gardes</div><div><b>F / ⚔</b><br>Utilise l’arme achetée en boutique (Pinceau, Gomme…)</div><div><b>¨ ´ ˆ & 📖</b><br>Ramasse les accents, pose-les sur les socles et retrouve les 5 carnets</div></div><p class="sous">Ramasse les pièces ◇ pour acheter armes, pouvoirs, bonus et nouveaux personnages (onglet Persos) dans la boutique. Le papillon montre le prochain objectif. Clavier : Échap pour la pause.</p>',[['Retour',titre,'s']],false,true);
 }
 function reglages(){
   const bts=[
@@ -1325,6 +1348,7 @@ function boucle(t){
     if(gel>0) gel-=dt;
     else maj(dt);
   }
+  if(ecran==='boutique') majApercuBoutique();
   secousse=Math.max(0,secousse-dt*1.8);
   secX=secousse?(Math.random()-.5)*12:0;
   secY=secousse?(Math.random()-.5)*9:0;
@@ -1336,7 +1360,7 @@ function boucle(t){
     X.setTransform(1,0,0,1,0,0);
     X.clearRect(0,0,C.width,C.height);
     X.setTransform(S*dpr,0,0,S*dpr,secX*S*dpr,(OY+secY)*S*dpr);
-    Rendu.dessinerMenu(X,{largeur:VW,hauteur:VH,oy:OY,temps,ptrX,ptrY,arme:sau.equipe});
+    Rendu.dessinerMenu(X,{largeur:VW,hauteur:VH,oy:OY,temps,ptrX,ptrY,arme:sau.equipe,skin:sau.skin});
   }
   if(ecran==='menu'&&menuFinale) dessinerTigreFinal();
   requestAnimationFrame(boucle);

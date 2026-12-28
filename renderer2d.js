@@ -191,8 +191,94 @@ function drawHeldWeapon(ctx, arme, time, atkProgress) {
   ctx.restore();
 }
 
+/* ---------- Personnages boutique : Valkyries (CraftPix) ---------- */
+const SKIN_SPRITES = {
+  'skin-bronze': {
+    src: 'assets/persos/valkyrie-bronze.png', cellW: 248, cellH: 232, ax: 107, ay: 212, corps: 190,
+    anims: { idle: { row: 0, n: 6, fps: 7 }, run: { row: 1, n: 8, fps: 16 }, attack: { row: 2, n: 8 }, jump: { row: 3, n: 2 } }
+  },
+  'skin-destin': {
+    src: 'assets/persos/valkyrie-destin.png', cellW: 264, cellH: 232, ax: 123, ay: 212, corps: 190,
+    anims: { idle: { row: 0, n: 8, fps: 7 }, run: { row: 1, n: 8, fps: 16 }, attack: { row: 2, n: 12 }, jump: { row: 3, n: 2 } }
+  },
+  'skin-foret': {
+    src: 'assets/persos/valkyrie-foret.png', cellW: 256, cellH: 232, ax: 115, ay: 212, corps: 190,
+    anims: { idle: { row: 0, n: 8, fps: 7 }, run: { row: 1, n: 8, fps: 16 }, attack: { row: 2, n: 12 }, jump: { row: 3, n: 2 } }
+  }
+};
+const SKIN_IMAGES = {};
+for (const [id, cfg] of Object.entries(SKIN_SPRITES)) {
+  const im = new Image();
+  im.src = cfg.src;
+  SKIN_IMAGES[id] = im;
+}
+
+function drawSkinSprite(ctx, skinId, x, foot, dir, time, action, scale, opts) {
+  const cfg = SKIN_SPRITES[skinId];
+  const img = SKIN_IMAGES[skinId];
+  if (!cfg || !img || !img.complete || !img.naturalWidth) return false;
+
+  const { atkProgress = 0, squash = 0, lit = false, lowHp = false } = opts;
+  const corpsPx = 58 * scale;
+  const k = 58 / cfg.corps;
+  const dashing = action === 'dash';
+
+  ctx.save();
+  ctx.translate(x, foot);
+  if (action !== 'jump' && action !== 'fall') shadowGround(ctx, 0, 1, 14 * scale, 3.8 * scale, 0.44);
+  else shadowGround(ctx, 0, 6, 9 * scale, 2.4 * scale, 0.16);
+  if (lit) glow(ctx, 0, -corpsPx * 0.55, corpsPx * 1.2, '#ffe39c', '38');
+  if (lowHp) glow(ctx, 0, -corpsPx * 0.5, corpsPx * 0.95, '#e05260', Math.floor(18 + 12 * Math.sin(time * 6)).toString(16).padStart(2, '0'));
+
+  let sx = 1 + squash * 0.14;
+  let sy = 1 - squash * 0.14;
+  if (dashing) { sx *= 1.12; sy *= 0.92; }
+  ctx.scale(dir * scale * sx, scale * sy);
+  if (dashing) ctx.rotate(0.12);
+
+  let a, f;
+  if (atkProgress > 0) {
+    a = cfg.anims.attack;
+    f = Math.min(a.n - 1, Math.floor(atkProgress * a.n));
+  } else if (action === 'jump' || action === 'fall') {
+    a = cfg.anims.jump;
+    f = action === 'fall' ? a.n - 1 : 0;
+  } else if (action === 'run' || dashing) {
+    a = cfg.anims.run;
+    f = Math.floor(time * a.fps * (dashing ? 1.5 : 1)) % a.n;
+  } else {
+    a = cfg.anims.idle;
+    f = Math.floor(time * a.fps) % a.n;
+  }
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, f * cfg.cellW, a.row * cfg.cellH, cfg.cellW, cfg.cellH, -cfg.ax * k, -cfg.ay * k, cfg.cellW * k, cfg.cellH * k);
+  ctx.restore();
+  return true;
+}
+
+export function dessinerApercuPersonnage(canvas, skinId, temps = 0, arme = 'craie') {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (skinId && skinId !== 'anais' && SKIN_SPRITES[skinId]) {
+    const img = SKIN_IMAGES[skinId];
+    const ok = drawSkinSprite(ctx, skinId, canvas.width * 0.44, canvas.height * 0.94, 1, temps, 'idle', (canvas.height * 0.84) / 58, {});
+    if (!ok && img) {
+      img.addEventListener('load', () => {
+        if (canvas.isConnected) dessinerApercuPersonnage(canvas, skinId, performance.now() / 1000, arme);
+      }, { once: true });
+    }
+  } else {
+    drawGirl(ctx, canvas.width * 0.48, canvas.height * 0.94, 1, temps, 'idle', (canvas.height * 0.8) / 43, { lit: true, arme });
+  }
+}
+
 /* ---------- Anaïs (DA réaliste conte illustré) ---------- */
 function drawGirl(ctx, x, foot, dir, time, action = 'idle', scale = 1, opts = {}) {
+  if (opts.skin && opts.skin !== 'anais' && drawSkinSprite(ctx, opts.skin, x, foot, dir, time, action, scale, opts)) return;
   const {
     vx = 0, vy = 0, arme = 'craie', atkProgress = 0,
     squash = 0, lit = false, lowHp = false, blinkOffset = 0, lookY = 0
@@ -1596,7 +1682,7 @@ function drawExitPortal(ctx, ex, unlocked, time) {
 
 /* ---------- Classe Rendu2D ---------- */
 export class Rendu2D {
-  dessinerJeu(ctx, { L, P, cam, temps, largeur, hauteur, oy, arme = 'craie', atkProgress = 0, ondes = [] }) {
+  dessinerJeu(ctx, { L, P, cam, temps, largeur, hauteur, oy, arme = 'craie', skin = 'anais', atkProgress = 0, ondes = [] }) {
     const theme = L.d.theme;
     drawBackground(ctx, theme, cam, largeur, hauteur, oy, temps);
 
@@ -1760,14 +1846,14 @@ export class Rendu2D {
     }
 
     const girlOpts = {
-      vx: P.vx, vy: P.vy, arme, atkProgress,
+      vx: P.vx, vy: P.vy, arme, atkProgress, skin,
       squash: P.atterri > 0 ? P.atterri / 0.14 : 0,
       lit: P.allume, lowHp: P.pv / P.pvmax < 0.35, lookY: P.vy * 0.2
     };
 
     P.images.forEach(im => {
       ctx.globalAlpha = im.v * 1.9;
-      drawGirl(ctx, im.x - cam + P.w / 2, im.y + P.h, im.dir, temps, 'dash', 0.94, { arme });
+      drawGirl(ctx, im.x - cam + P.w / 2, im.y + P.h, im.dir, temps, 'dash', 0.94, { arme, skin });
     });
     ctx.globalAlpha = 1;
 
@@ -1839,7 +1925,7 @@ export class Rendu2D {
     }
   }
 
-  dessinerMenu(ctx, { largeur, hauteur, oy, temps, ptrX = 0, ptrY = 0, arme = 'craie' }) {
+  dessinerMenu(ctx, { largeur, hauteur, oy, temps, ptrX = 0, ptrY = 0, arme = 'craie', skin = 'anais' }) {
     drawBackground(ctx, 'jardin', temps * 4 + ptrX * 22, largeur, hauteur, oy, temps);
 
     const x = largeur / 2;
@@ -1859,7 +1945,7 @@ export class Rendu2D {
     }
     ctx.globalAlpha = 1;
 
-    drawGirl(ctx, x - 48, 320, 1, temps, 'idle', 1.38, { lit: true, arme, lookY: ptrY * 8 });
+    drawGirl(ctx, x - 48, 320, 1, temps, 'idle', 1.38, { lit: true, arme, skin, lookY: ptrY * 8 });
     drawTiger(ctx, x + 48, 320, -1, temps, 'idle', 1.36);
     drawButterfly(ctx, x - 8 + ptrX * 42, 224 + Math.sin(temps * 2.1) * 9 + ptrY * 22, temps, 1.08);
     drawFirefly(ctx, x - 82 - ptrX * 14, 248 + Math.sin(temps * 3.1) * 5 + ptrY * 12, temps, true);

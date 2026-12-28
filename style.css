@@ -817,6 +817,32 @@ button:focus-visible {
   color: var(--ivory-soft);
 }
 
+.persos-info {
+  background: rgba(236, 201, 120, 0.06);
+  border-color: rgba(236, 201, 120, 0.25);
+}
+.persos-carte {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.persos-txt {
+  flex: 1;
+  min-width: 0;
+}
+.skin-apercu {
+  flex: 0 0 auto;
+  width: 104px;
+  height: 104px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 42%, rgba(166, 227, 234, 0.16), rgba(0, 0, 0, 0.36) 72%);
+  border: 1px solid rgba(236, 201, 120, 0.24);
+}
+@media (max-width: 480px) {
+  .persos-carte { gap: 9px; padding: 10px; }
+  .skin-apercu { width: 82px; height: 82px; }
+}
+
 #journal .bouton, #boutique .bouton {
   align-self: flex-end;
   width: auto;
