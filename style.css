@@ -72,7 +72,7 @@ canvas {
   display: block;
 }
 
-#jeu { z-index: 1; pointer-events: none; }
+#jeu, #fx { z-index: 1; pointer-events: none; }
 .couche { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
 
 h1, h2, h3 {

@@ -311,10 +311,16 @@ function drawSpriteSheet(ctx, cfg, id, x, foot, dir, time, animName, k, opts = {
   const sy = 1 - (opts.squash || 0) * 0.14;
   ctx.save();
   ctx.translate(x, foot);
+  ctx.rotate(opts.tilt || 0);
   ctx.scale(dir * sx * k, sy * k);
   ctx.imageSmoothingEnabled = !cfg.pixelArt;
   if (!cfg.pixelArt) ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, f * cfg.cellW, a.row * cfg.cellH, cfg.cellW, cfg.cellH, -cfg.ax, -cfg.ay, cfg.cellW, cfg.cellH);
+  if (opts.flash > 0) {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.min(0.6, opts.flash);
+    ctx.drawImage(img, f * cfg.cellW, a.row * cfg.cellH, cfg.cellW, cfg.cellH, -cfg.ax, -cfg.ay, cfg.cellW, cfg.cellH);
+  }
   ctx.restore();
   return true;
 }
@@ -342,11 +348,12 @@ function drawGirl(ctx, x, foot, dir, time, action = 'idle', scale = 1, opts = {}
   if (opts.skin && opts.skin !== 'anais' && drawSkinSprite(ctx, opts.skin, x, foot, dir, time, action, scale, opts)) return;
   const {
     vx = 0, vy = 0, arme = 'craie', atkProgress = 0, atkDirection = 'devant',
-    squash = 0, lit = false, lowHp = false, blinkOffset = 0, lookY = 0
+    squash = 0, lit = false, lowHp = false, blinkOffset = 0, lookY = 0, tilt = 0, flash = 0
   } = opts;
 
   ctx.save();
   ctx.translate(x, foot);
+  ctx.rotate(tilt);
   if (action !== 'jump' && action !== 'fall') {
     shadowGround(ctx, 0, 1, 14.5 * scale, 3.8 * scale, 0.45);
   } else {
@@ -610,6 +617,12 @@ function drawGirl(ctx, x, foot, dir, time, action = 'idle', scale = 1, opts = {}
   }, '#f6d4be', 2.4);
   drawHeldWeapon(ctx, arme, time, atkProgress, atkDirection);
 
+  if (flash > 0) {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.min(0.6, flash);
+    glow(ctx, 0, -22, 28, '#fff4d6', 'aa');
+  }
+
   ctx.restore();
 }
 
@@ -629,7 +642,7 @@ function drawTiger(ctx, x, foot, dir, time, action = 'idle', scale = 1, opts = {
     shadowGround(ctx, 0, 1, 34 * scale, 5.5 * scale, 0.46);
     if (enraged || action === 'prepare') glow(ctx, 0, -33 * scale, 42 * scale, '#f0a69e', enraged ? '44' : '55');
     ctx.restore();
-    if (drawSpriteSheet(ctx, tcfg, tid, x, foot, dir, time, anim, tk, { squash: opts.squash })) {
+    if (drawSpriteSheet(ctx, tcfg, tid, x, foot, dir, time, anim, tk, { squash: opts.squash, tilt: opts.tilt, flash: opts.flash })) {
       if (action === 'sonne') {
         for (let i = 0; i < 3; i++) {
           const a = time * 5 + i * (Math.PI * 2 / 3);
@@ -1955,7 +1968,8 @@ export class Rendu2D {
 
     const girlOpts = {
       vx: P.vx, vy: P.vy, arme, atkProgress, atkDirection, skin,
-      squash: P.atterri > 0 ? P.atterri / 0.14 : 0,
+      squash: (P.atterri > 0 ? P.atterri / 0.14 : 0) + (P.squash || 0),
+      tilt: P.tilt || 0, flash: P.flash || 0,
       lit: P.allume, lowHp: P.pv / P.pvmax < 0.35, lookY: P.vy * 0.2
     };
 
