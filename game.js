@@ -42,6 +42,7 @@ function audioPrendre(){
   try{
     ac=ac||new (window.AudioContext||window.webkitAudioContext)();
     if(ac.state==='suspended') ac.resume();
+    if(bgAudio&&bgAudio.paused&&sau.musiquePerso) appliquerMusiqueBg();
   }catch(e){}
 }
 function bip(f,d=.1,type='square',vol=.05,fin=f){
@@ -56,8 +57,81 @@ function bip(f,d=.1,type='square',vol=.05,fin=f){
 }
 const NOTES=[262,330,392,523,392,330,294,349,440,587,440,349];
 let noteIdx=0, noteT=0;
+let bgAudio=null,bgObjUrl=null,bgNom='';
+function idbMusique(mode,valeur){
+  return new Promise((res,rej)=>{
+    try{
+      const rq=indexedDB.open('anais-musique',1);
+      rq.onupgradeneeded=()=>{ rq.result.createObjectStore('fichiers'); };
+      rq.onerror=()=>rej(rq.error);
+      rq.onsuccess=()=>{
+        const db=rq.result,tx=db.transaction('fichiers',mode==='get'?'readonly':'readwrite'),st=tx.objectStore('fichiers');
+        const r=mode==='get'?st.get('bg'):st.put(valeur,'bg');
+        r.onsuccess=()=>{ res(r.result); db.close(); };
+        r.onerror=()=>{ rej(r.error); db.close(); };
+      };
+    }catch(e){ rej(e); }
+  });
+}
+function appliquerMusiqueBg(){
+  if(!bgAudio||!sau.musiquePerso) return;
+  if(!sau.son||muet){ bgAudio.pause(); return; }
+  bgAudio.play().catch(()=>{});
+}
+function creerBg(src,nom){
+  if(bgAudio){ bgAudio.pause(); }
+  bgAudio=new Audio(src); bgAudio.loop=true; bgAudio.preload='auto'; bgAudio.volume=.55;
+  bgAudio.addEventListener('error',()=>{ toast('🎵 Lecture impossible de ce fichier audio','malus'); });
+  bgNom=nom||'Musique MP3';
+  appliquerMusiqueBg();
+}
+async function chargerMusiqueLocale(){
+  try{
+    const blob=await idbMusique('get');
+    if(blob instanceof Blob){
+      if(bgObjUrl) URL.revokeObjectURL(bgObjUrl);
+      bgObjUrl=URL.createObjectURL(blob);
+      creerBg(bgObjUrl,localStorage.getItem('anais-musique-nom')||'MP3 perso');
+      return true;
+    }
+  }catch(e){}
+  try{
+    const r=await fetch('assets/musiques/forever.mp3',{method:'HEAD'});
+    if(r.ok){ creerBg('assets/musiques/forever.mp3','Forever'); return true; }
+  }catch(e){}
+  return false;
+}
+function importerMusique(){
+  const inp=$('input-musique');
+  inp.value='';
+  inp.click();
+}
+$('input-musique').addEventListener('change',async()=>{
+  const f=$('input-musique').files&&$('input-musique').files[0];
+  if(!f) return;
+  try{ await idbMusique('put',f); }catch(e){}
+  try{ localStorage.setItem('anais-musique-nom',f.name); }catch(e){}
+  if(bgObjUrl) URL.revokeObjectURL(bgObjUrl);
+  bgObjUrl=URL.createObjectURL(f);
+  sau.musiquePerso=true; enregistrer();
+  creerBg(bgObjUrl,f.name);
+  toast('🎵 Musique de fond : '+f.name,'bonus');
+  if(ecran==='menu') reglages();
+});
+async function basculerMusiquePerso(){
+  sau.musiquePerso=!sau.musiquePerso;
+  enregistrer();
+  if(sau.musiquePerso){
+    if(!bgAudio){
+      const ok=await chargerMusiqueLocale();
+      if(!ok){ sau.musiquePerso=false; enregistrer(); toast('🎵 Ajoute un MP3 via « Importer un MP3 » ou assets/musiques/forever.mp3','malus'); }
+    } else appliquerMusiqueBg();
+  } else if(bgAudio) bgAudio.pause();
+  if(ecran==='menu') reglages();
+}
+
 function musique(dt){
-  if(muet||!ac||ecran!=='jeu') return;
+  if(muet||!ac||ecran!=='jeu'||sau.musiquePerso) return;
   noteT-=dt;
   if(noteT<=0){
     const base=ecran==='jeu'&&L?[0,0,2,0][niv%4]:0;
@@ -1075,14 +1149,16 @@ function aide(){
 }
 function reglages(){
   const bts=[
-    ['🔊 Son : '+(sau.son?'activé':'coupé'),()=>{ sau.son=!sau.son; muet=!sau.son; enregistrer(); if(!muet){ audioPrendre(); bip(660,.15,'sine',.05); } reglages(); },'s'],
+    ['🔊 Son : '+(sau.son?'activé':'coupé'),()=>{ sau.son=!sau.son; muet=!sau.son; enregistrer(); appliquerMusiqueBg(); if(!muet){ audioPrendre(); bip(660,.15,'sine',.05); } reglages(); },'s'],
+    ['🎵 Musique de fond : '+(sau.musiquePerso?(bgNom||'MP3'):'mélodie du jeu'),basculerMusiquePerso,'s'],
+    ['📂 Importer un MP3 (ex. Forever)',importerMusique,'s'],
     ['📳 Secousse : '+(sau.secousse?'activée':'coupée'),()=>{ sau.secousse=!sau.secousse; enregistrer(); reglages(); },'s'],
     ['🎮 Pad tactile : '+(sau.pad===1?'toujours':sau.pad===0?'jamais':'auto'),()=>{ sau.pad=sau.pad<0?1:sau.pad===1?0:-1; enregistrer(); reglages(); },'s'],
     ['🛡️ Mode doux : '+(sau.facile?'activé':'normal'),()=>{ sau.facile=!sau.facile; enregistrer(); reglages(); },'s'],
     ['◇ Sans pièges : '+(sau.sansPieges?'activé':'désactivé'),()=>{ sau.sansPieges=!sau.sansPieges; enregistrer(); reglages(); },'s'],
     ['Retour',titre,'s']
   ];
-  menu('<h2>Réglages</h2><p class="sous">Le mode doux donne plus de vie et ralentit la consommation de la luciole. Sans pièges retire les pics, scies, chutes, feux, fléchettes et faux cadeaux, et annule les dégâts des fosses. Les ennemis et les boss restent présents.</p>',bts);
+  menu('<h2>Réglages</h2><p class="sous">Le mode doux donne plus de vie et ralentit la consommation de la luciole. Sans pièges retire les pics, scies, chutes, feux, fléchettes et faux cadeaux, et annule les dégâts des fosses. Les ennemis et les boss restent présents. Musique : « Importer un MP3 » choisit un fichier de ton appareil (gardé dans ce navigateur) et le joue en boucle en fond ; sinon place un fichier assets/musiques/forever.mp3 dans le projet.</p>',bts);
 }
 function choixNiveaux(){
   const c=(sau.scores||[]).reduce((a,b)=>a+b,0);
@@ -1241,7 +1317,7 @@ window.addEventListener('keyup',e=>{ if(TOUCHES[e.code]) presse(TOUCHES[e.code],
 C.addEventListener('pointerdown',()=>{ audioPrendre(); if(ecran==='cine') finCine(); });
 $('passer').onclick=()=>{ audioPrendre(); finCine(); };
 $('b-pause').onclick=pause;
-$('b-son').onclick=()=>{ sau.son=!sau.son; muet=!sau.son; enregistrer(); $('b-son').textContent=muet?'∅':'♫'; $('b-son').classList.toggle('éteint',muet); if(!muet){ audioPrendre(); bip(660,.15,'sine',.05); } };
+$('b-son').onclick=()=>{ sau.son=!sau.son; muet=!sau.son; enregistrer(); appliquerMusiqueBg(); $('b-son').textContent=muet?'∅':'♫'; $('b-son').classList.toggle('éteint',muet); if(!muet){ audioPrendre(); bip(660,.15,'sine',.05); } };
 $('b-secousse').onclick=()=>{ sau.secousse=!sau.secousse; enregistrer(); $('b-secousse').classList.toggle('éteint',!sau.secousse); };
 $('b-quetes').onclick=()=>{ if(ecran!=='jeu') return; ongletJ='quetes'; ouvrirJournal(false); };
 $('b-fermer-journal').onclick=()=>{ $('journal').hidden=true; $('boutique').hidden=true; if(journalRetour==='titre') titre(); else interfaceJeu(); };
@@ -1301,6 +1377,7 @@ taille();
 $('charge-barre').style.width='100%';
 $('charge-texte').textContent='Les illustrations prennent vie…';
 $('chargement').hidden=true;
+if(sau.musiquePerso) chargerMusiqueLocale();
 cine(INTRO,titre);
 requestAnimationFrame(boucle);
 })();
