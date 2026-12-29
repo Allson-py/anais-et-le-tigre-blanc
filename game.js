@@ -125,14 +125,19 @@ function sfx(nom,pan=0){
   else bip(440,.1,'square',.05,440,pan);
 }
 let bgAudio=null;
-const MUSIQUES={chiptune:'assets/musiques/chiptune-aventure.mp3',forever:'assets/musiques/forever.mp3'};
+const MUSIQUES={chiptune:'assets/musiques/chiptune-aventure.mp3',chiptuneBoss:'assets/musiques/chiptune-boss.wav',forever:'assets/musiques/forever.mp3'};
+function sourceMusique(){
+  if(themeSon==='forever') return MUSIQUES.forever;
+  const bossActif=ecran==='jeu'&&L&&L.boss&&L.boss.actif&&!L.boss.mort&&!L.gagne;
+  return bossActif?MUSIQUES.chiptuneBoss:MUSIQUES.chiptune;
+}
 function appliquerMusiqueBg(){
   if(!bgAudio) return;
-  const src=MUSIQUES[themeSon]||MUSIQUES.chiptune;
+  const src=sourceMusique();
   if(!bgAudio.src.endsWith(src)){ bgAudio.src=src; bgAudio.load(); }
   majVolumes();
   if(!sau.son||muet){ bgAudio.pause(); return; }
-  bgAudio.play().catch(()=>{});
+  if(bgAudio.paused) bgAudio.play().catch(()=>{});
 }
 
 const NIVEAUX=[
@@ -510,7 +515,12 @@ function eclatCone(x,y,angle,etendue,n,col,vit=1){
 function poussiere(x,y,n=5){ for(let i=0;i<n;i++) parts.push({x,y,vx:rand(-60,60),vy:rand(-45,-10),v:rand(.25,.5),col:'#ffffff55',r:rand(2,4)}); }
 function ondeChoc(x,y,amp=.08){ ondesChoc.push({x,y,t:0,amp}); if(ondesChoc.length>4) ondesChoc.shift(); }
 function secouer(f){ if(sau.secousse) secousse=Math.min(1.3,Math.max(secousse,f)); }
-function impact(x,y,force=.2){ secouer(force); fxFlash=Math.max(fxFlash,force*.9); fxAberration=Math.max(fxAberration,force*2.2); ondeChoc(x,y,Math.min(.14,force*.32)); }
+function impact(x,y,force=.2){
+  secouer(force);
+  fxFlash=Math.max(fxFlash,force*(sau.eclairs===false?.35:.9));
+  fxAberration=Math.max(fxAberration,force*(sau.eclairs===false?1.2:2.2));
+  ondeChoc(x,y,Math.min(.14,force*.32));
+}
 function point(lbl,x,y,col=J){ textes.push({t:lbl,x,y,v:1.2,col}); }
 function ajouteScore(n){ const v=Math.round(n*(1+.25*nivItem('bonus-score'))*(1+.05*nivItem(sau.skin))); score+=v; combo=n>=100?combo+1:combo; comboT=2.5; }
 function zoneAttaque(){
@@ -1446,6 +1456,7 @@ function reglages(){
     ['🔊 Son : '+(sau.son?'activé':'coupé'),()=>{ sau.son=!sau.son; muet=!sau.son; enregistrer(); appliquerMusiqueBg(); if(!muet){ audioPrendre(); bip(660,.15,'sine',.05); } reglages(); },'s'],
     ['🎵 Bande-son : '+(themeSon==='chiptune'?'Chiptune 8-bit':'Forever'),()=>{ themeSon=themeSon==='chiptune'?'forever':'chiptune'; appliquerMusiqueBg(); sfx('menu'); toast('🎵 '+(themeSon==='chiptune'?'Bande-son chiptune 8-bit':'Forever')+' activée','bonus'); reglages(); },'s'],
     ['📳 Secousse : '+(sau.secousse?'activée':'coupée'),()=>{ sau.secousse=!sau.secousse; enregistrer(); reglages(); },'s'],
+    ['✨ Flashs / FX : '+(sau.eclairs?'activés':'réduits'),()=>{ sau.eclairs=!sau.eclairs; enregistrer(); reglages(); },'s'],
     ['🎮 Pad tactile : '+(sau.pad===1?'toujours':sau.pad===0?'jamais':'auto'),()=>{ sau.pad=sau.pad<0?1:sau.pad===1?0:-1; enregistrer(); reglages(); },'s'],
     ['🛡️ Mode doux : '+(sau.facile?'activé':'normal'),()=>{ sau.facile=!sau.facile; enregistrer(); reglages(); },'s'],
     ['◇ Sans pièges : '+(sau.sansPieges?'activé':'désactivé'),()=>{ sau.sansPieges=!sau.sansPieges; enregistrer(); reglages(); },'s'],
@@ -1653,6 +1664,7 @@ function boucle(t){
   const dt=Math.min(.033,(t-der)/1000||0); der=t;
   hudT-=dt;
   majDuck(dt);
+  appliquerMusiqueBg();
   if(ecran!=='pause'&&ecran!=='menu') temps+=dt;
   if(ecran==='cine'){
     scT+=dt;
