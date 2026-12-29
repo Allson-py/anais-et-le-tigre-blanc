@@ -1187,6 +1187,13 @@ function ouvrirJournal(depuisMenu=false){
   journalRetour=depuisMenu?'titre':'jeu';
   journal(); $('journal').hidden=false; $('menu').hidden=true; ecran='journal';
 }
+function equiper(id){
+  const b=BOUTIQUE.find(x=>x.id===id);
+  if(!b||!possede(id)||(b.cat!=='armes'&&b.cat!=='persos')) return;
+  if(b.cat==='armes') sau.equipe=id; else sau.skin=id;
+  enregistrer(); bip(660,.15,'sine',.05);
+  toast('✦ '+b.nom+' équipée','bonus'); boutique();
+}
 function acheter(id){
   const b=BOUTIQUE.find(x=>x.id===id);
   if(!b) return;
@@ -1229,16 +1236,25 @@ function boutique(){
     const equipe=b.cat==='persos'?sau.skin===b.id:sau.equipe===b.id;
     const max=!b.infini&&lvl>=b.max;
     const act='max'+(equipe?' equipe':'');
-    let etat;
-    if(equipe&&!b.infini) etat='Équipée ✓';
-    else if((b.cat==='armes'||b.cat==='persos')&&possede(b.id)) etat='Équiper';
-    else if(max) etat='Au maximum ✓';
-    else etat='◇ '+prix+(b.infini?' · niv. '+(lvl+1):'');
-    const desact=(equipe&&!b.infini)||(max&&b.cat!=='armes'&&b.cat!=='persos')?'disabled':'';
-    if(b.cat==='persos'){
-      return `<div class="qbloc persos-carte ${act}"><canvas class="skin-apercu" width="104" height="104" data-apercu="${b.id}" aria-hidden="true"></canvas><div class="persos-txt"><h3>${b.nom}${b.infini?' <small>niv. '+lvl+' · ∞</small>':''}</h3><p>${b.desc}</p><button class="boutique-acheter" data-acheter="${b.id}" ${desact}>${etat}</button></div></div>`;
+    const equippable=b.cat==='armes'||b.cat==='persos';
+    const owned=possede(b.id);
+    let actions;
+    if(equippable&&owned&&b.infini){
+      actions=`<div class="boutique-actions"><button class="boutique-acheter equiper" data-equiper="${b.id}" ${equipe?'disabled':''}>${equipe?'Équipée ✓':'Équiper'}</button><button class="boutique-acheter ameliorer" data-acheter="${b.id}">◇ ${prix} · niv. ${lvl+1}</button></div>`;
+    } else {
+      let etat;
+      if(equipe&&!b.infini) etat='Équipée ✓';
+      else if(equippable&&owned) etat='Équiper';
+      else if(max) etat='Au maximum ✓';
+      else etat='◇ '+prix+(b.infini?' · niv. '+(lvl+1):'');
+      const desact=(equipe&&!b.infini)||(max&&!equippable)?'disabled':'';
+      const attr=equippable&&owned?`data-equiper="${b.id}"`:`data-acheter="${b.id}"`;
+      actions=`<button class="boutique-acheter" ${attr} ${desact}>${etat}</button>`;
     }
-    return `<div class="qbloc ${act}"><h3>${b.nom}${b.infini?' <small>niv. '+lvl+' · ∞</small>':b.max>1?' <small>niv. '+lvl+'/'+b.max+'</small>':''}</h3><p>${b.desc}</p><button class="boutique-acheter" data-acheter="${b.id}" ${desact}>${etat}</button></div>`;
+    if(b.cat==='persos'){
+      return `<div class="qbloc persos-carte ${act}"><canvas class="skin-apercu" width="104" height="104" data-apercu="${b.id}" aria-hidden="true"></canvas><div class="persos-txt"><h3>${b.nom}${b.infini?' <small>niv. '+lvl+' · ∞</small>':''}</h3><p>${b.desc}</p>${actions}</div></div>`;
+    }
+    return `<div class="qbloc ${act}"><h3>${b.nom}${b.infini?' <small>niv. '+lvl+' · ∞</small>':b.max>1?' <small>niv. '+lvl+'/'+b.max+'</small>':''}</h3><p>${b.desc}</p>${actions}</div>`;
   }).join('');
   majApercuBoutique(true);
 }
@@ -1254,6 +1270,8 @@ document.querySelectorAll('#onglets-boutique button').forEach(b=>{
   b.onclick=()=>{ ongletB=b.dataset.onglet; boutique(); bip(520,.08,'sine',.03); };
 });
 $('boutique-contenu').addEventListener('click',e=>{
+  const eq=e.target.closest('[data-equiper]');
+  if(eq){ equiper(eq.dataset.equiper); return; }
   const b=e.target.closest('[data-acheter]');
   if(b) acheter(b.dataset.acheter);
 });

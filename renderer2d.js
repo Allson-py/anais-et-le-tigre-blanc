@@ -332,7 +332,7 @@ export function dessinerApercuPersonnage(canvas, skinId, temps = 0, arme = 'crai
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (skinId && skinId !== 'anais' && SKIN_SPRITES[skinId]) {
     const img = SKIN_IMAGES[skinId];
-    const ok = drawSkinSprite(ctx, skinId, canvas.width * 0.44, canvas.height * 0.94, 1, temps, 'idle', (canvas.height * 0.84) / 58, {});
+    const ok = drawSkinSprite(ctx, skinId, canvas.width * 0.5, canvas.height * 0.94, 1, temps, 'idle', (canvas.height * 0.84) / 58, {});
     if (!ok && img) {
       img.addEventListener('load', () => {
         if (canvas.isConnected) dessinerApercuPersonnage(canvas, skinId, performance.now() / 1000, arme);

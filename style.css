@@ -831,16 +831,42 @@ button:focus-visible {
   min-width: 0;
 }
 .skin-apercu {
+  position: relative;
+  inset: auto;
+  display: block;
   flex: 0 0 auto;
-  width: 104px;
-  height: 104px;
+  width: 96px;
+  height: 96px;
   border-radius: 10px;
-  background: radial-gradient(circle at 50% 42%, rgba(166, 227, 234, 0.16), rgba(0, 0, 0, 0.36) 72%);
-  border: 1px solid rgba(236, 201, 120, 0.24);
+  background: radial-gradient(circle at 50% 42%, rgba(166, 227, 234, 0.18), rgba(0, 0, 0, 0.42) 74%);
+  border: 1px solid rgba(236, 201, 120, 0.3);
+}
+.boutique-actions {
+  display: flex;
+  gap: 7px;
+  margin-top: 9px;
+}
+.boutique-actions .boutique-acheter {
+  margin-top: 0;
+  flex: 1;
+}
+.boutique-acheter.equiper {
+  border-color: rgba(141, 214, 188, 0.65);
+  background: linear-gradient(180deg, rgba(141, 214, 188, 0.24), rgba(141, 214, 188, 0.1));
+  color: #cff6e8;
+}
+.boutique-acheter.equiper:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(141, 214, 188, 0.36), rgba(141, 214, 188, 0.18));
+  border-color: #9de2c8;
+}
+.boutique-acheter.ameliorer {
+  border-color: rgba(236, 201, 120, 0.42);
+  font-size: 0.74rem;
 }
 @media (max-width: 480px) {
   .persos-carte { gap: 9px; padding: 10px; }
-  .skin-apercu { width: 82px; height: 82px; }
+  .skin-apercu { width: 78px; height: 78px; }
+  .boutique-actions { flex-direction: column; gap: 5px; }
 }
 
 #journal .bouton, #boutique .bouton {
