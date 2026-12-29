@@ -515,10 +515,12 @@ function eclatCone(x,y,angle,etendue,n,col,vit=1){
 function poussiere(x,y,n=5){ for(let i=0;i<n;i++) parts.push({x,y,vx:rand(-60,60),vy:rand(-45,-10),v:rand(.25,.5),col:'#ffffff55',r:rand(2,4)}); }
 function ondeChoc(x,y,amp=.08){ ondesChoc.push({x,y,t:0,amp}); if(ondesChoc.length>4) ondesChoc.shift(); }
 function secouer(f){ if(sau.secousse) secousse=Math.min(1.3,Math.max(secousse,f)); }
+function ecranFlash(v){ fxFlash=Math.max(fxFlash,v*(sau.eclairs===false?.35:1)); }
+function ecranAberration(v){ fxAberration=Math.max(fxAberration,v*(sau.eclairs===false?.45:1)); }
 function impact(x,y,force=.2){
   secouer(force);
-  fxFlash=Math.max(fxFlash,force*(sau.eclairs===false?.35:.9));
-  fxAberration=Math.max(fxAberration,force*(sau.eclairs===false?1.2:2.2));
+  ecranFlash(force*.9);
+  ecranAberration(force*2.2);
   ondeChoc(x,y,Math.min(.14,force*.32));
 }
 function point(lbl,x,y,col=J){ textes.push({t:lbl,x,y,v:1.2,col}); }
@@ -539,7 +541,7 @@ function toucherEnnemi(e){
 
 function blesser(q,recul){
   if(P.inv>0||ecran!=='jeu'||L.gagne) return;
-  P.inv=1.35; secouer(.35); flashes.push({a:.28,col:'#ff3a2a'});
+  P.inv=1.35; secouer(.35); flashes.push({a:sau.eclairs===false?.08:.28,col:'#ff3a2a'});
   P.squash=.85; P.flash=.65; P.tilt=-P.dir*.18; P.reaction='blesse'; P.reactionT=.5;
   P.glisse=0; P.griffe=0; P.attente=0;
   L.degats+=q; combo=0;
@@ -618,7 +620,7 @@ function maj(dt){
       L.tigreT=L.tigreDuree; L.tigreJauge=Math.max(0,L.tigreJauge-3);
       onde(P.x+9,P.y+19,'#ffefc4',14,118,.52,5);
       eclat(P.x+9,P.y+19,'#f3e5c4',28,1.2); sfx('powerup');
-      ondeChoc(P.x+9,P.y+19,.11); fxAberration=.5; P.squash=-.35; secouer(.2);
+      ondeChoc(P.x+9,P.y+19,.11); ecranAberration(.5); P.squash=-.35; secouer(.2);
       toast('🐯 Tigre Blanc invoqué !','bonus'); dire('Je suis là, Anaïs !',P.x+8,P.y-46);
     } else { dire('Le Tigre reprend son souffle...'); toast('🐯 Tigre en attente','malus'); }
   }
@@ -666,7 +668,7 @@ function maj(dt){
   if(dashNeuf&&P.dashCD<=0){
     dashNeuf=false; P.dash=.18; P.dashCD=1.15; P.vx=P.dir*(P.vitesse>0?640:540); P.vy=Math.min(P.vy,40);
     eclat(P.x+9,P.y+19,'#79d5ff',12,.8); sfx('dash');
-    fxAberration=Math.max(fxAberration,.45); P.squash=-.4; P.reaction='dash'; P.reactionT=.25;
+    ecranAberration(.45); P.squash=-.4; P.reaction='dash'; P.reactionT=.25;
     eclatCone(P.x+9,P.y+19,P.dir>0?Math.PI:0,1.1,10,'#79d5ff',.9);
   } else dashNeuf=false;
   if(P.dash>0){
@@ -858,7 +860,7 @@ function maj(dt){
       const malus=o.k==='piege'||o.k==='encre'||o.k==='inverse';
       eclat(ox,oy,o.k==='piece'?'#ffd21f':malus?'#888':J,16);
       sfx(o.k==='piece'?'coin':'powerup');
-      if(o.k==='t'||o.k==='etoile'){ ondeChoc(ox,oy,.08); fxFlash=Math.max(fxFlash,.25); }
+      if(o.k==='t'||o.k==='etoile'){ ondeChoc(ox,oy,.08); ecranFlash(.25); }
       if(o.k==='piece'){ L.piecesRamassees++; gagnePieces(10,ox,oy-8); }
       else if(o.k==='t'){ L.trema++; ajouteScore(500); gagnePieces(50*(1+nivItem('bonus-trema')),ox,oy-10); onde(ox,oy,'#ffefc4',8,56,.42,3.5); dire('Tréma '+L.trema+'/'+L.total+' !'); toast('¨ Tréma '+L.trema+'/'+L.total,'bonus'); }
       else if(o.k==='c'){ ajouteScore(200); gagnePieces(15,ox,oy); point('+200',ox,oy); }
@@ -918,7 +920,7 @@ function blesserBoss(b,vers){
   if(b.pv<=0){
     b.mort=true; L.proj=[]; L.gagne=true; ajouteScore(2000); gagnePieces(sau.equipe==='lyre'?300:150,b.x+b.w/2,b.y+20);
     eclat(b.x+b.w/2,b.y+20,'#fff',70,1.6); eclatCone(b.x+b.w/2,b.y+20,-Math.PI/2,6.2,32,'#ecd0ff',1.8);
-    ondeChoc(b.x+b.w/2,b.y+20,.16); fxFlash=.65; secouer(.65); sfx('bossDefeat');
+    ondeChoc(b.x+b.w/2,b.y+20,.16); ecranFlash(.65); secouer(.65); sfx('bossDefeat');
     toast(b.k==='effaceur'?'🖋️ « Mon nom… »':'✨ Corrigé !','bonus');
     setTimeout(()=>{ if(ecran==='jeu') gagne(); },1200);
   } else {
@@ -938,7 +940,7 @@ function majBoss(dt){
     if(P.x>g+60){
       if(L.trema<L.total){ P.x=g+60; signalerTremaManquant(); return; }
       b.actif=true; L.ferme=true; secouer(.45); b.reaction='surgit'; b.reactionT=1.2;
-      ondeChoc(b.x+b.w/2,b.y+b.h/2,.1); fxAberration=.7; sfx('bossRage');
+      ondeChoc(b.x+b.w/2,b.y+b.h/2,.1); ecranAberration(.7); sfx('bossRage');
       P.reaction='surpris'; P.reactionT=.8; dire('?!',P.x+9,P.y-26);
       toast(BOSS_CFG[b.k]?.phrase||'🧽 La Gomme veut tout effacer !','malus');
     }
@@ -993,7 +995,7 @@ function majBoss(dt){
     b.y=SOL-b.h; b.vy=0;
     if(b.etat==='saut'){
       b.etat='attente'; b.t=rage?.7:1.2; sfx('land'); secouer(.3);
-      ondeChoc(b.x+b.w/2,SOL-4,.09); fxAberration=Math.max(fxAberration,.4);
+      ondeChoc(b.x+b.w/2,SOL-4,.09); ecranAberration(.4);
       onde(b.x+b.w/2,SOL-4,'#e99aa6',16,120,.45,4);
       [-1,1].forEach(s=>L.proj.push({x:b.x+b.w/2,y:SOL-10,vx:s*(rage?250:190),vy:0,m:'≋',onde:true}));
     }
@@ -1068,7 +1070,7 @@ function dessinJeu(){
   if(L.boss&&L.boss.actif&&!L.boss.mort){
     const b=L.boss;
     if(b.flash>0){
-      X.save(); X.globalCompositeOperation='lighter'; X.globalAlpha=Math.min(.65,b.flash);
+      X.save(); X.globalCompositeOperation='lighter'; X.globalAlpha=Math.min(.65,b.flash)*(sau.eclairs===false?.4:1);
       halo(b.x+b.w/2-cam,b.y+b.h*.45,Math.max(b.w,b.h)*.75,'#fff0d8cc');
       X.restore();
     }
