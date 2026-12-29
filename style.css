@@ -58,7 +58,8 @@ html, body {
   background: var(--ink);
   color: var(--ivory);
   font-family: var(--font-ui);
-  touch-action: none;
+  touch-action: pan-y;
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -86,7 +87,7 @@ button {
   font: 700 0.9rem var(--font-ui);
   border: 0;
   cursor: pointer;
-  touch-action: none;
+  touch-action: manipulation;
   color: inherit;
   transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
               filter 0.16s ease,
@@ -105,6 +106,8 @@ button:focus-visible {
 #carte, #journal, #boutique {
   scrollbar-width: thin;
   scrollbar-color: rgba(236, 201, 120, 0.35) transparent;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 #carte::-webkit-scrollbar, #journal::-webkit-scrollbar, #boutique::-webkit-scrollbar {
   width: 6px;
@@ -596,8 +599,8 @@ button:focus-visible {
 }
 
 #haut button {
-  height: 38px;
-  min-width: 38px;
+  height: 42px;
+  min-width: 42px;
   padding: 0 10px;
   border-radius: var(--radius-sm);
   background: linear-gradient(155deg, rgba(16, 21, 34, 0.86), rgba(9, 12, 20, 0.9));
@@ -720,6 +723,8 @@ button:focus-visible {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   padding-right: 4px;
   scrollbar-width: thin;
   scrollbar-color: rgba(236, 201, 120, 0.35) transparent;
@@ -1297,6 +1302,7 @@ button.niveau-carte:disabled {
   padding: 0 calc(var(--safe-r) + 14px) calc(var(--safe-b) + 16px) calc(var(--safe-l) + 14px);
   background: linear-gradient(0deg, rgba(5, 7, 13, 0.6), transparent 88%);
   pointer-events: none;
+  touch-action: none;
 }
 
 .pad-groupe {
@@ -1307,6 +1313,7 @@ button.niveau-carte:disabled {
 
 .pad-bouton {
   pointer-events: auto;
+  touch-action: none;
   width: clamp(54px, 14vw, 64px);
   height: clamp(54px, 14vw, 64px);
   border-radius: 50%;
@@ -1340,6 +1347,12 @@ button.niveau-carte:disabled {
   width: clamp(44px, 12vw, 52px);
   height: clamp(44px, 12vw, 52px);
   font-size: 1.08rem;
+}
+
+.pad-bouton.bas {
+  width: clamp(48px, 13vw, 58px);
+  height: clamp(48px, 13vw, 58px);
+  font-size: 1.05rem;
 }
 
 /* ---------- Animations ---------- */
@@ -1392,9 +1405,9 @@ button.niveau-carte:disabled {
     gap: 5px;
   }
   #haut button {
-    height: 34px;
-    min-width: 34px;
-    padding: 0 7px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0 8px;
     font-size: 0.92rem;
   }
   #haut button#b-boutique {
@@ -1425,6 +1438,9 @@ button.niveau-carte:disabled {
     width: min(86vw, 360px);
   }
   #pad { align-items: flex-end; gap: 8px; }
+  .pad-groupe:first-child { gap: 6px; }
+  .pad-groupe:first-child .pad-bouton { width: clamp(50px, 14vw, 60px); height: clamp(50px, 14vw, 60px); }
+  .pad-groupe:first-child .pad-bouton.bas { width: clamp(42px, 11vw, 50px); height: clamp(42px, 11vw, 50px); }
   .pad-groupe:last-child {
     display: grid;
     grid-template-columns: clamp(42px, 11vw, 50px) clamp(66px, 17vw, 80px);
@@ -1449,4 +1465,5 @@ button.niveau-carte:disabled {
   .pad-bouton { width: 50px; height: 50px; }
   .pad-bouton.saut { width: 64px; height: 64px; }
   .pad-bouton.petit { width: 42px; height: 42px; }
+  .pad-bouton.bas { width: 44px; height: 44px; }
 }

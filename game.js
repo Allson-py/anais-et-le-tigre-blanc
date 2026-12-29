@@ -10,6 +10,7 @@ const nuit=document.createElement('canvas'), N=nuit.getContext('2d');
 const T=32, SOL=320, J='#ecc978';
 let W=0,H=0,S=1,VW=640,VH=360,OY=0,dpr=1,secX=0,secY=0;
 let tactile=false;
+const padPointers=new Map(), padComptes={};
 
 function taille(){
   dpr=Math.min(2,window.devicePixelRatio||1);
@@ -1441,10 +1442,14 @@ function menu(contenu,boutons,finale=false,large=false){
 function interfaceJeu(){
   $('menu').hidden=true; $('cine').hidden=true; $('journal').hidden=true; $('boutique').hidden=true;
   $('hud').hidden=false; $('haut').hidden=false;
-  $('pad').hidden=!(tactile||sau.pad===1);
+  $('pad').hidden=!(sau.pad===1||(sau.pad<0&&tactile));
   ecran='jeu';
 }
-function toucheClavierReset(){ K.g=K.d=K.s=K.bas=K.l=K.dash=K.tigre=K.attaque=false; }
+function toucheClavierReset(){
+  padPointers.clear(); for(const k in padComptes) padComptes[k]=0;
+  document.querySelectorAll('#pad button.on').forEach(b=>b.classList.remove('on'));
+  K.g=K.d=K.s=K.bas=K.l=K.dash=K.tigre=K.attaque=false;
+}
 function titre(){
   $('cadre').hidden=false;
   const carte=$('carte');
@@ -1630,9 +1635,16 @@ document.querySelectorAll('#pad button').forEach(b=>{
   b.addEventListener('pointerdown',e=>{
     e.preventDefault(); audioPrendre();
     try{ b.setPointerCapture(e.pointerId); }catch(_){}
+    padPointers.set(e.pointerId,{b,k});
+    padComptes[k]=(padComptes[k]||0)+1;
     b.classList.add('on'); presse(k,true);
   });
-  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>{ b.classList.remove('on'); presse(k,false); }));
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,e=>{
+    const p=padPointers.get(e.pointerId);
+    if(!p||p.b!==b) return;
+    padPointers.delete(e.pointerId);
+    if(--padComptes[k]<=0){ padComptes[k]=0; b.classList.remove('on'); presse(k,false); }
+  }));
 });
 const TOUCHES={ArrowLeft:'g',KeyA:'g',ArrowRight:'d',KeyD:'d',ArrowUp:'s',Space:'s',KeyW:'s',ArrowDown:'bas',KeyS:'bas',KeyL:'l',KeyE:'l',ShiftLeft:'dash',ShiftRight:'dash',KeyK:'dash',KeyX:'dash',KeyT:'tigre',KeyC:'tigre',KeyF:'attaque',KeyJ:'attaque'};
 window.addEventListener('keydown',e=>{
@@ -1648,7 +1660,7 @@ window.addEventListener('keydown',e=>{
   if(ecran==='jeu'&&TOUCHES[e.code]){ e.preventDefault(); presse(TOUCHES[e.code],true); }
 });
 window.addEventListener('keyup',e=>{ if(TOUCHES[e.code]) presse(TOUCHES[e.code],false); });
-C.addEventListener('pointerdown',()=>{ audioPrendre(); if(ecran==='cine') finCine(); });
+document.addEventListener('pointerdown',()=>{ audioPrendre(); if(ecran==='cine') finCine(); });
 $('passer').onclick=()=>{ audioPrendre(); finCine(); };
 $('b-pause').onclick=pause;
 $('b-son').onclick=()=>{ sau.son=!sau.son; muet=!sau.son; enregistrer(); appliquerMusiqueBg(); $('b-son').textContent=muet?'∅':'♫'; $('b-son').classList.toggle('éteint',muet); if(!muet){ audioPrendre(); bip(660,.15,'sine',.05); } };
